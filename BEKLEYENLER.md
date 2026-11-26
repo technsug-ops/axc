@@ -56,6 +56,16 @@ Kâr DEĞİŞMEZ: hakediş `DIGER` kalemlerini kâr motoru okumuyor (yalnız hak
   birkaç) kalem yanlış emre bağlı; net etki 0. Defterde ±56,86'lık TEK kalem YOK (ölçüldü) — Trendyol tarafıyla kalem kalem kıyas
   AÇIK. ⚠ Yayımlanırsa başlık bu iki emir için kırmızı yanar — GERÇEK bir ayrışma, yanlış alarm değil; ama kapatma yolu (emir
   düzeltme) henüz yok: ③ çekim emir no'yu yalnız BOŞSA doldurur. Yayın kararı kullanıcıda.
+  ─── ② **«yanlış bağlı kalem» hipotezi ÇÜRÜDÜ (26.11, ölçüldü):** iki emrin Trendyol kalem listesi (63 kalem) defterle satır
+  anahtarıyla BİREBİR aynı, ayrışan 0; Trendyol'un KENDİ kalemlerinin toplamı = defter (51.496,22 · 33.603,38). Fark Trendyol'un
+  kendi listesi ile kendi yatırdığı arasında → defterde düzeltilecek şey YOK (yazmak uydurma olurdu). **Kullanıcı kararı «1»:
+  ayrım yapılsın.** ⚠ Önerilen ölçüt («defter = Trendyol'un listesi ise gri») TESLİM EDİLEMEZDİ: çekimin istemediği bir tür hem
+  listede hem defterde yoktur → K384'ün asıl yakaladığı şeyi gizlerdi. Uygulanan ölçüt **AYNA**: farkları kuruşuna birbirini
+  sıfırlayan emir çifti → «ödemeler arası kayma (Trendyol kaynaklı, para tam)», GRİ, kayıt (K49 — kapatılamaz yazar); eşi olmayan
+  fark KIRMIZI kalır. Eşleme bütün aday çiftleri tarih uzaklığına göre sıralar (sırayla dolaşan ilk sürüm en yakın eşi kaçırıyordu
+  — bekçi vakası). Bekçi **+10 ölçüt** (toplam 283) · mutasyon: zararsız YEŞİL, 8 bozma KIRMIZI (bir mutasyon parantezi bozup
+  çöküyordu — geçersiz sayıldı, düzgün kurulup yeniden koşuldu). Kuru koşum: **13 emir · 11 tuttu · 0 TUTMADI · 2 kayma · 0
+  incelenemedi.** → Yayına engel kalmadı; yayın kullanıcının «yayınla»sını bekler.
 · **② Geçmiş (öneri madde 4) YAPILMADI:** Excel'den gelmiş 4 «Tedarikçi Faturası» (toplam ₺4.304,88, 25.11 oturumunun rakamı —
   bu turda yeniden ölçülmedi) ödeme emirsiz duruyor. Geniş taramayla (`--gun=300`) emir no'larının dolması denenecek; önce kuru
   koşum, sonra ikinci onay.

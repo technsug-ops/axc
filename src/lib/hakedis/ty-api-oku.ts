@@ -255,6 +255,17 @@ export type EmirMutabakati = {
   tutmayan: EmirMutabakatSatiri[];
   /** Defterde bu emre bağlı tek kalem yok — karşılaştırılamadı. */
   incelenemeyen: EmirMutabakatSatiri[];
+  /**
+   * ÖDEMELER ARASI KAYMA — farkları kuruşuna birbirini SIFIRLAYAN emir çiftleri
+   * (+x / −x). Para tam; Trendyol bir kalemi listede bir ödemede gösterip
+   * parasını ötekinde ödemiş. Ölçüldü 26.11.2026: `78520211` +56,86 ·
+   * `78406286` −56,86, iki emrin 63 kalemi defterle BİREBİR aynı.
+   * ⛔ Ayırt edici işaret AYNADIR, «defter = Trendyol'un listesi» DEĞİL: çekimin
+   * istemediği bir kalem türü hem listede hem defterde yoktur, o ölçüt onu da
+   * gizlerdi — K384'ün asıl yakaladığı şeyi. Eksik tür tek yönlü fark bırakır,
+   * eşi olmaz → kırmızıda kalır.
+   */
+  kayma: EmirMutabakatSatiri[];
 };
 
 export function odemeEmriMutabakati(
@@ -274,7 +285,7 @@ export function odemeEmriMutabakati(
     const gun = t && !Number.isNaN(t.getTime()) ? t.toISOString().slice(0, 10) : null;
     emirler.set(emir, { tutar, gun });
   }
-  const sonuc: EmirMutabakati = { incelenen: 0, tutan: 0, tutmayan: [], incelenemeyen: [] };
+  const sonuc: EmirMutabakati = { incelenen: 0, tutan: 0, tutmayan: [], incelenemeyen: [], kayma: [] };
   for (const [emir, e] of emirler) {
     sonuc.incelenen++;
     const d = defterToplamlari.get(emir);
@@ -290,6 +301,29 @@ export function odemeEmriMutabakati(
     (b.gun ?? "").localeCompare(a.gun ?? "");
   sonuc.tutmayan.sort(yeniOnce);
   sonuc.incelenemeyen.sort(yeniOnce);
+  /*
+   * Ayna eşleme — BÜTÜN aday çiftler (farkları kuruşuna sıfırlayan) tarih
+   * uzaklığına göre sıralanır, en yakından başlanarak eşlenir. Sırayla dolaşıp
+   * ilk bulunanı almak, en yakın eşi uzak bir emre kaptırırdı (bekçide vakası).
+   */
+  const gunSayisi = (g: string | null) => (g ? Date.parse(`${g}T00:00:00Z`) : Number.NaN);
+  const adaylar: { i: number; j: number; u: number }[] = [];
+  for (let i = 0; i < sonuc.tutmayan.length; i++) {
+    for (let j = i + 1; j < sonuc.tutmayan.length; j++) {
+      if (Math.round((sonuc.tutmayan[i].fark + sonuc.tutmayan[j].fark) * 100) !== 0) continue;
+      const u = Math.abs(gunSayisi(sonuc.tutmayan[i].gun) - gunSayisi(sonuc.tutmayan[j].gun));
+      adaylar.push({ i, j, u: Number.isNaN(u) ? Number.MAX_VALUE : u });
+    }
+  }
+  adaylar.sort((a, b) => a.u - b.u);
+  const eslendi = new Set<number>();
+  for (const a of adaylar) {
+    if (eslendi.has(a.i) || eslendi.has(a.j)) continue;
+    eslendi.add(a.i);
+    eslendi.add(a.j);
+  }
+  sonuc.kayma = sonuc.tutmayan.filter((_, i) => eslendi.has(i));
+  sonuc.tutmayan = sonuc.tutmayan.filter((_, i) => !eslendi.has(i));
   return sonuc;
 }
 
@@ -303,6 +337,8 @@ export type MutabakatIzi = {
   tutmayanSayisi: number;
   tutmayan: EmirMutabakatSatiri[];
   incelenemeyenSayisi: number;
+  kaymaSayisi: number;
+  kayma: EmirMutabakatSatiri[];
 };
 
 /**
@@ -328,18 +364,27 @@ export function mutabakatIziniOku(detail: string | null | undefined): MutabakatI
   if (incelenen === null || tutan === null || tutmayanSayisi === null || incelenemeyenSayisi === null) {
     return null;
   }
-  if (!Array.isArray(o.tutmayan)) return null;
-  const tutmayan: EmirMutabakatSatiri[] = [];
-  for (const s of o.tutmayan) {
-    if (typeof s !== "object" || s === null) return null;
-    const r = s as Record<string, unknown>;
-    const trendyol = sayi(r.trendyol);
-    const defter = sayi(r.defter);
-    const fark = sayi(r.fark);
-    if (typeof r.emir !== "string" || trendyol === null || defter === null || fark === null) return null;
-    tutmayan.push({ emir: r.emir, gun: typeof r.gun === "string" ? r.gun : null, trendyol, defter, fark });
-  }
-  return { incelenen, tutan, tutmayanSayisi, tutmayan, incelenemeyenSayisi };
+  const liste = (x: unknown): EmirMutabakatSatiri[] | null => {
+    if (!Array.isArray(x)) return null;
+    const cikti: EmirMutabakatSatiri[] = [];
+    for (const s of x) {
+      if (typeof s !== "object" || s === null) return null;
+      const r = s as Record<string, unknown>;
+      const trendyol = sayi(r.trendyol);
+      const defter = sayi(r.defter);
+      const fark = sayi(r.fark);
+      if (typeof r.emir !== "string" || trendyol === null || defter === null || fark === null) return null;
+      cikti.push({ emir: r.emir, gun: typeof r.gun === "string" ? r.gun : null, trendyol, defter, fark });
+    }
+    return cikti;
+  };
+  const tutmayan = liste(o.tutmayan);
+  if (tutmayan === null) return null;
+  /* Kayma alanı yoksa 0 — eksik alan hiçbir farkı GRİYE çekmez (susturmaz), yalnız kırmızı kalır. */
+  const kaymaSayisi = o.kaymaSayisi === undefined ? 0 : sayi(o.kaymaSayisi);
+  const kayma = o.kayma === undefined ? [] : liste(o.kayma);
+  if (kaymaSayisi === null || kayma === null) return null;
+  return { incelenen, tutan, tutmayanSayisi, tutmayan, incelenemeyenSayisi, kaymaSayisi, kayma };
 }
 
 export function tyApiSatirlariniOku(

@@ -481,7 +481,8 @@ export async function tyHakedisCekimKos(ayar: {
     ozet.mutabakatTutmayan = mutabakat.tutmayan.length;
     console.log(
       `\nÖdeme emri mutabakatı: ${mutabakat.incelenen} emir · ${mutabakat.tutan} tuttu · ` +
-        `${mutabakat.tutmayan.length} TUTMADI · ${mutabakat.incelenemeyen.length} incelenemedi (defterde kalem yok)`,
+        `${mutabakat.tutmayan.length} TUTMADI · ${mutabakat.kayma.length} ödemeler arası kayma (ayna, para tam) · ` +
+        `${mutabakat.incelenemeyen.length} incelenemedi (defterde kalem yok)`,
     );
     for (const s of mutabakat.tutmayan) {
       console.log(
@@ -503,6 +504,8 @@ export async function tyHakedisCekimKos(ayar: {
             tutmayanSayisi: mutabakat.tutmayan.length,
             tutmayan: mutabakat.tutmayan.slice(0, 40),
             incelenemeyenSayisi: mutabakat.incelenemeyen.length,
+          kaymaSayisi: mutabakat.kayma.length,
+          kayma: mutabakat.kayma.slice(0, 20),
             incelenemeyen: mutabakat.incelenemeyen.slice(0, 20),
           }),
         },

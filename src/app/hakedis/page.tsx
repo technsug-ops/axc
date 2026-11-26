@@ -772,6 +772,9 @@ export default async function HakedisSayfasi({
                 {mutabakat.incelenemeyenSayisi > 0
                   ? " " + t("mutabakatIncelenemedi", { sayi: mutabakat.incelenemeyenSayisi })
                   : null}
+                {mutabakat.kaymaSayisi > 0
+                  ? " " + t("mutabakatKayma", { sayi: mutabakat.kaymaSayisi })
+                  : null}
               </p>
             )
           ) : null}
@@ -1042,6 +1045,49 @@ export default async function HakedisSayfasi({
                         })}
                       </p>
                     ) : null}
+                  </div>
+                ) : null}
+                {/* K384 — ÖDEMELER ARASI KAYMA: kayıt, görev değil (K49) — gri, kalıcı, kapatılamaz yazıyor. */}
+                {mutabakat !== null && mutabakat.kayma.length > 0 ? (
+                  <div className="max-w-3xl rounded-md border p-3">
+                    <p className="text-sm font-medium">
+                      {t("mutabakatKaymaBaslik", { sayi: mutabakat.kaymaSayisi })}
+                    </p>
+                    <p className="text-muted-foreground mb-2 text-xs">{t("mutabakatKaymaNotu")}</p>
+                    <div className="overflow-x-auto rounded-md border">
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead>{t("mutabakatSutunGun")}</TableHead>
+                            <TableHead>{t("mutabakatSutunEmir")}</TableHead>
+                            <TableHead className="text-right">{t("mutabakatSutunTrendyol")}</TableHead>
+                            <TableHead className="text-right">{t("mutabakatSutunDefter")}</TableHead>
+                            <TableHead className="text-right">{t("mutabakatSutunFark")}</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {mutabakat.kayma.map((s) => (
+                            <TableRow key={s.emir}>
+                              <TableCell className="whitespace-nowrap">
+                                {s.gun ? bicim.tarih(new Date(`${s.gun}T12:00:00Z`)) : "—"}
+                              </TableCell>
+                              <TableCell>
+                                <Baglanti href={mutabakatEmirAdresi(s.emir)}>{s.emir}</Baglanti>
+                              </TableCell>
+                              <TableCell className="text-right whitespace-nowrap tabular-nums">
+                                {bicim.para(s.trendyol, "TRY")}
+                              </TableCell>
+                              <TableCell className="text-right whitespace-nowrap tabular-nums">
+                                {bicim.para(s.defter, "TRY")}
+                              </TableCell>
+                              <TableCell className="text-right whitespace-nowrap tabular-nums">
+                                {bicim.para(s.fark, "TRY")}
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </div>
                   </div>
                 ) : null}
                 <OdemeOzeti

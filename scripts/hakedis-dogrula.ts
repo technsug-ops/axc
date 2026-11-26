@@ -1686,6 +1686,40 @@ kosanBolumler.push("hb-gercek-kesinti");
   );
   kontrol("tutmayanlar yeniden eskiye sıralı", iki.tutmayan.map((s) => s.emir).join(",") === "7,6", iki.tutmayan);
 
+  /* ③b Ayna kayma (26.11 ölçümü: 78520211 +56,86 · 78406286 −56,86) — iki yaka ayrı sınanır. */
+  const ayna = odemeEmriMutabakati(
+    [emir(78520211, 51553.08, "2026-11-02"), emir(78406286, 33546.52, "2026-10-30"), emir(9, 2184, "2026-11-16")],
+    new Map([
+      ["78520211", { toplam: 51496.22, adet: 36 }],
+      ["78406286", { toplam: 33603.38, adet: 27 }],
+      ["9", { toplam: 1000, adet: 4 }],
+    ]),
+  );
+  kontrol(
+    "ayna çift (+56,86 / −56,86) KAYMA sayılır, kırmızıdan çıkar",
+    ayna.kayma.map((s) => s.emir).sort().join(",") === "78406286,78520211",
+    ayna,
+  );
+  kontrol("eşi olmayan fark (eksik kalem türü) KIRMIZIDA kalır", ayna.tutmayan.length === 1 && ayna.tutmayan[0].emir === "9", ayna.tutmayan);
+  const tekYon = odemeEmriMutabakati(
+    [emir(11, 100, "2026-11-01"), emir(12, 100, "2026-11-02"), emir(13, 100, "2026-11-03")],
+    new Map([["11", { toplam: 43.14, adet: 1 }], ["12", { toplam: 43.14, adet: 1 }], ["13", { toplam: 150, adet: 1 }]]),
+  );
+  kontrol(
+    "aynı yönlü iki fark (+56,86 · +56,86) ayna DEĞİL — ikisi de kırmızı; −50 ile de eşleşmez",
+    tekYon.kayma.length === 0 && tekYon.tutmayan.length === 3,
+    tekYon,
+  );
+  const ucDort = odemeEmriMutabakati(
+    [emir(21, 110, "2026-11-01"), emir(22, 90, "2026-11-20"), emir(23, 90, "2026-11-02")],
+    new Map([["21", { toplam: 100, adet: 1 }], ["22", { toplam: 100, adet: 1 }], ["23", { toplam: 100, adet: 1 }]]),
+  );
+  kontrol(
+    "iki aday eş varsa EN YAKIN tarihli eşlenir, uzak olan kırmızıda kalır",
+    ucDort.kayma.map((s) => s.emir).sort().join(",") === "21,23" && ucDort.tutmayan.map((s) => s.emir).join(",") === "22",
+    ucDort,
+  );
+
   /* ④ İz okuyucusu: yazılan şekil geri okunur; bozuk iz «temiz» sayılmaz. */
   const iz = JSON.stringify({ pencereGun: 45, incelenen: 5, tutan: 2, tutmayanSayisi: 1, tutmayan: m.tutmayan, incelenemeyenSayisi: 2, incelenemeyen: m.incelenemeyen });
   const okunan = mutabakatIziniOku(iz);
@@ -1695,6 +1729,17 @@ kosanBolumler.push("hb-gercek-kesinti");
     okunan,
   );
   kontrol("bozuk JSON iz → null (okunamadı)", mutabakatIziniOku("{bozuk") === null);
+  const kaymaIzi = mutabakatIziniOku(JSON.stringify({ incelenen: 3, tutan: 0, tutmayanSayisi: 1, tutmayan: ayna.tutmayan, incelenemeyenSayisi: 0, kaymaSayisi: 2, kayma: ayna.kayma }));
+  kontrol("kayma izden geri okunur", kaymaIzi !== null && kaymaIzi.kaymaSayisi === 2 && kaymaIzi.kayma.length === 2, kaymaIzi);
+  kontrol(
+    "kayma alanı OLMAYAN iz hiçbir şeyi griye çekmez (0)",
+    okunan !== null && okunan.kaymaSayisi === 0 && okunan.kayma.length === 0,
+    okunan,
+  );
+  kontrol(
+    "kayma satırı bozuk iz → null",
+    mutabakatIziniOku(JSON.stringify({ incelenen: 1, tutan: 1, tutmayanSayisi: 0, tutmayan: [], incelenemeyenSayisi: 0, kaymaSayisi: 1, kayma: [{ emir: 5 }] })) === null,
+  );
   kontrol("sayısı eksik iz → null", mutabakatIziniOku(JSON.stringify({ incelenen: 5, tutan: 5, tutmayan: [], incelenemeyenSayisi: 0 })) === null);
   kontrol(
     "satırı bozuk iz → null",
@@ -1717,6 +1762,8 @@ kosanBolumler.push("hb-gercek-kesinti");
   kontrol("yazım yolu mutabakatı yazımdan sonra ölçüyor", /await mutabakatOlc\(new Map\(\)\);/.test(cekim));
   kontrol("ekran izi ortak adla okuyor", /where:\s*\{\s*action:\s*ODEME_MUTABAKATI_IZI\s*\}/.test(sayfa));
   kontrol("ödeme dökümünde tür adı açıklamayı taşıyor", /tur:\s*turAdi\(k\),/.test(sayfa));
+  kontrol("ekran kayma listesini çiziyor", /mutabakat\.kayma\.map\(\(s\) =>/.test(sayfa));
+  kontrol("çekim kaymayı ize yazıyor", /kayma:\s*mutabakat\.kayma\.slice\(/.test(cekim));
 }
 kosanBolumler.push("ty-mutabakat");
 
