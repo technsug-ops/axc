@@ -749,11 +749,11 @@ export default async function HakedisSayfasi({
             mutabakatKaydi === null ? (
               <p className="text-muted-foreground mt-1 text-xs">{t("mutabakatHicYok")}</p>
             ) : mutabakat === null ? (
-              <p className="mt-1 text-xs font-medium text-red-700 dark:text-red-400">
+              <p className="mt-1 text-xs font-medium text-destructive">
                 {t("mutabakatOkunamadi", { zaman: bicim.tarihSaat(mutabakatKaydi.createdAt) })}
               </p>
             ) : mutabakat.tutmayanSayisi > 0 ? (
-              <p className="mt-1 text-xs font-medium text-red-700 dark:text-red-400">
+              <p className="mt-1 text-xs font-medium text-destructive">
                 <TriangleAlert className="mr-1 inline size-3.5" aria-hidden />
                 {t("mutabakatTutmadi", {
                   sayi: mutabakat.tutmayanSayisi,
@@ -995,8 +995,8 @@ export default async function HakedisSayfasi({
                 <div className="space-y-4">
                 {/* K384 — TUTMAYAN ÖDEME EMİRLERİ: her emir o ödemeyi süzülmüş açar (İlke #16). */}
                 {mutabakat !== null && mutabakat.tutmayanSayisi > 0 ? (
-                  <div className="max-w-3xl rounded-md border border-red-300 p-3 dark:border-red-800">
-                    <p className="text-sm font-medium text-red-700 dark:text-red-400">
+                  <div className="max-w-3xl rounded-md border border-destructive/50 p-3">
+                    <p className="text-sm font-medium text-destructive">
                       {t("mutabakatListeBaslik", { sayi: mutabakat.tutmayanSayisi })}
                     </p>
                     <p className="text-muted-foreground mb-2 text-xs">{t("mutabakatListeNotu")}</p>
