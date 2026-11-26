@@ -66,9 +66,15 @@ Kâr DEĞİŞMEZ: hakediş `DIGER` kalemlerini kâr motoru okumuyor (yalnız hak
   — bekçi vakası). Bekçi **+10 ölçüt** (toplam 283) · mutasyon: zararsız YEŞİL, 8 bozma KIRMIZI (bir mutasyon parantezi bozup
   çöküyordu — geçersiz sayıldı, düzgün kurulup yeniden koşuldu). Kuru koşum: **13 emir · 11 tuttu · 0 TUTMADI · 2 kayma · 0
   incelenemedi.** → Yayına engel kalmadı; yayın kullanıcının «yayınla»sını bekler.
-· **② Geçmiş (öneri madde 4) YAPILMADI:** Excel'den gelmiş 4 «Tedarikçi Faturası» (toplam ₺4.304,88, 25.11 oturumunun rakamı —
-  bu turda yeniden ölçülmedi) ödeme emirsiz duruyor. Geniş taramayla (`--gun=300`) emir no'larının dolması denenecek; önce kuru
-  koşum, sonra ikinci onay.
+· **② Geçmiş (öneri madde 4) — 26.11 KOŞTU (kullanıcı «onay veriyorum»):** Excel'den gelmiş 4 «Tedarikçi Faturası» (₺4.304,88,
+  yeniden ölçüldü) emirsiz + ödeme günsüzdü. ÜÇ bağımsız kaynak aynı emri verdi: Excel dosya adı · TY API `ReturnInvoice` ·
+  `PaymentOrder` (yatırılan = defter emir toplamı + kalem, kuruşuna). `scripts/canli-k384-tedarikci-emir-onar.ts` (TEK_SEFERLIK,
+  rowKey'e kilitli, yalnız boş alan, tek işlem, `--geri` hâle bağlı): kuru 4/0 sorun → yazım → **geri okuma 4/4** → dört emir
+  (54482538 · 54564247 · 55181010 · 59702717) **TUTUYOR** · iz `K384_TEDARIKCI_EMIR_YAZILDI` ×4 (eski+yeni) · ikinci koşum 0 yazım.
+  Bekleyen para ₺4.304,88 düşer (aylar önce ödenmişti).
+· **④ YENİ BULGU — DEFTERDE HİÇ OLMAYAN KAYIT:** TY API'de `TEF2025000000083` · ₺139,78 · 25.12.2025 · emir `54412721` · kurumsal
+  kampanya faturası — defterde **0 kayıt** (o ödemenin Excel'i yüklenmemiş olabilir; ÖLÇÜLMEDİ). Alan doldurma değil, EKSİK KAYIT
+  işi; ayrı karar bekliyor.
 · **③ Tazminat kaydı** — ₺1.184'ün `/tazminat`ta karşılığı yok; Trendyol faturada sipariş no vermediği için otomatik eşleşmez.
   Bu işe katılmadı (hakedişi düzeltir, kârı değiştirmez).
 
