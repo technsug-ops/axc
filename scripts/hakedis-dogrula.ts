@@ -1707,6 +1707,14 @@ kosanBolumler.push("hb-gercek-kesinti");
   const sayfa = yorumsuz(kaynakOku("src/app/hakedis/page.tsx"));
   kontrol("çekim mutabakatı ödeme emri kayıtlarıyla hesaplıyor", /odemeEmriMutabakati\(odemeEmriKayitlari,\s*defterToplamlari\)/.test(cekim));
   kontrol("çekim izi ortak adla yazıyor", /action:\s*ODEME_MUTABAKATI_IZI,/.test(cekim));
+  /* 26.11 vakası: kuru koşum mutabakata gelmeden dönüyordu — kuru dalın KENDİ bloğunda çağrı aranır. */
+  const kuruBas = cekim.indexOf("if (!YAZ) {");
+  const kuruSon = kuruBas >= 0 ? cekim.indexOf("return ozet;", kuruBas) : -1;
+  kontrol(
+    "kuru koşum mutabakatı bekleyen yazımlarla ölçüyor (return'den önce)",
+    kuruBas >= 0 && kuruSon > kuruBas && /await mutabakatOlc\(bekleyenEk\);/.test(cekim.slice(kuruBas, kuruSon)),
+  );
+  kontrol("yazım yolu mutabakatı yazımdan sonra ölçüyor", /await mutabakatOlc\(new Map\(\)\);/.test(cekim));
   kontrol("ekran izi ortak adla okuyor", /where:\s*\{\s*action:\s*ODEME_MUTABAKATI_IZI\s*\}/.test(sayfa));
   kontrol("ödeme dökümünde tür adı açıklamayı taşıyor", /tur:\s*turAdi\(k\),/.test(sayfa));
 }

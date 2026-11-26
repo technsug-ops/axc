@@ -48,10 +48,14 @@ Kâr DEĞİŞMEZ: hakediş `DIGER` kalemlerini kâr motoru okumuyor (yalnız hak
   `i18n:kontrol` ✓ (13 yeni anahtar, tr+en) · `iz:dogrula` ✓. i18n: ✓.
 
 ⛔ **AÇIK:**
-· **① KURU KOŞUM YAPILAMADI** — 26.11 öğleden sonra bu bilgisayardan canlı veritabanına bağlantı `pool timeout` (3 deneme); site
-  `/giris` 200 dönüyordu. Mutabakatın gerçek veride ne dediği (kaç emir tutuyor, 25.11'de görülen **₺56,86** farkı kalıyor mu)
-  ÖLÇÜLMEDİ. Yayından ÖNCE: `npm run canli:ty-hakedis-cekim` (yazmaz) → «Ödeme emri mutabakatı» satırı okunur. Tutmayan emir çıkarsa
-  önce sebebi bulunur; yanlış alarm üreten bir kutu yayımlanmaz (K49).
+· **① KURU KOŞUM — 26.11 akşamı KOŞTU** (öğleden sonra yerelden DB'ye `pool timeout`, sonra geldi). ⛔ İlk koşumda mutabakat HİÇ
+  BASILMADI: kuru koşum o bloğa gelmeden `return` ediyordu (yorumum tersini söylüyordu) → fonksiyona alındı (`mutabakatOlc`), kuru
+  dalda «bu koşumun yazacakları» (6 yeni satır, net ₺835,16) da hesaba katılıyor; bekçi +2 ölçüt, 3 mutasyon (zararsız YEŞİL · iki
+  çağrı silinince KIRMIZI). **Sonuç: 13 emir · 11 tuttu · 2 TUTMADI · 0 incelenemedi.** Tutmayan ikisi AYNA: `78520211` (02.11)
+  Trendyol ₺51.553,08 / defter ₺51.496,22 → **+56,86** · `78406286` (30.10) ₺33.546,52 / ₺33.603,38 → **−56,86**. Yani bir (ya da
+  birkaç) kalem yanlış emre bağlı; net etki 0. Defterde ±56,86'lık TEK kalem YOK (ölçüldü) — Trendyol tarafıyla kalem kalem kıyas
+  AÇIK. ⚠ Yayımlanırsa başlık bu iki emir için kırmızı yanar — GERÇEK bir ayrışma, yanlış alarm değil; ama kapatma yolu (emir
+  düzeltme) henüz yok: ③ çekim emir no'yu yalnız BOŞSA doldurur. Yayın kararı kullanıcıda.
 · **② Geçmiş (öneri madde 4) YAPILMADI:** Excel'den gelmiş 4 «Tedarikçi Faturası» (toplam ₺4.304,88, 25.11 oturumunun rakamı —
   bu turda yeniden ölçülmedi) ödeme emirsiz duruyor. Geniş taramayla (`--gun=300`) emir no'larının dolması denenecek; önce kuru
   koşum, sonra ikinci onay.
