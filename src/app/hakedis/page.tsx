@@ -56,6 +56,11 @@ import {
   type DurumRengi,
 } from "@/lib/renkler";
 import { IADE_GECERLI } from "@/lib/iade-geri-alma";
+import {
+  hamdanAciklama,
+  mutabakatIziniOku,
+  ODEME_MUTABAKATI_IZI,
+} from "@/lib/hakedis/ty-api-oku";
 import { KUTU_ETIKETI, KUTU_RAKAMI } from "@/lib/kutu-bicimi";
 
 export const dynamic = "force-dynamic";
@@ -246,6 +251,27 @@ export default async function HakedisSayfasi({
         select: { channelAccount: { select: { channel: { select: { name: true } } } } },
       }),
     ]);
+
+  /**
+   * K384 — TRENDYOL ÖDEME EMRİ MUTABAKATI: çekimin en son yazdığı iz. Yalnız
+   * Trendyol (ya da «Tümü») seçiliyken okunur — HB'ye bakarken TY'nin hükmü
+   * görünmesin. İz yoksa satır «henüz kontrol yok» der, sessizce kaybolmaz.
+   */
+  const mutabakatGorunur = kanalSecili === undefined || kanalSecili === "Trendyol";
+  const mutabakatKaydi = mutabakatGorunur
+    ? await prisma.auditLog.findFirst({
+        where: { action: ODEME_MUTABAKATI_IZI },
+        orderBy: { createdAt: "desc" },
+        select: { createdAt: true, detail: true },
+      })
+    : null;
+  const mutabakat = mutabakatKaydi ? mutabakatIziniOku(mutabakatKaydi.detail) : null;
+  const mutabakatEmirAdresi = (emir: string) =>
+    suzgecAdresi("/hakedis", sp, {
+      sekme: SEKME_DETAY,
+      [ODEME_KIPI_PARAMETRESI]: "gecmis",
+      [ODEME_ARAMA_PARAMETRESI]: emir,
+    });
 
   const kanalSecenekleri = [
     ...new Set(kanalHesaplariVeri.map((k) => k.channelAccount.channel.name)),
@@ -467,9 +493,19 @@ export default async function HakedisSayfasi({
    * formül olsaydı satırın rakamı ile açılan liste sessizce ayrışırdı.
    */
   const grupKalemleri = new Map<string, OdemeKalemi[]>();
+  /**
+   * K384 — tür adı Trendyol'un açıklamasını da taşır: «Tedarikçi Faturası» tek
+   * başına tazmin mi kargo iadesi mi söylemiyor. Tür dökümü bu ada göre
+   * gruplandığı için ikisi ayrı satır olur.
+   */
+  const turAdi = (k: { rawType: string | null; code: string; rawRow: string | null }) => {
+    const a = hamdanAciklama(k.rawRow);
+    const tur = k.rawType ?? k.code;
+    return a ? `${tur} — ${a}` : tur;
+  };
   const kalemOzeti = (k: (typeof apiKalemleri)[number]): OdemeKalemi => ({
     id: k.id,
-    tur: k.rawType ?? k.code,
+    tur: turAdi(k),
     siparisNo: k.orderNo,
     saleId: k.saleId,
     kayitNo: k.externalId,
@@ -708,6 +744,37 @@ export default async function HakedisSayfasi({
               ? t("sonSenkronizasyon", { zaman: bicim.tarihSaat(sonSenkronizasyon.createdAt) })
               : t("sonSenkronizasyonHicYok")}
           </p>
+          {/* K384 — ödeme emri mutabakatı: tek satır hüküm; döküm Detay sekmesinde (İlke #13). */}
+          {mutabakatGorunur ? (
+            mutabakatKaydi === null ? (
+              <p className="text-muted-foreground mt-1 text-xs">{t("mutabakatHicYok")}</p>
+            ) : mutabakat === null ? (
+              <p className="mt-1 text-xs font-medium text-red-700 dark:text-red-400">
+                {t("mutabakatOkunamadi", { zaman: bicim.tarihSaat(mutabakatKaydi.createdAt) })}
+              </p>
+            ) : mutabakat.tutmayanSayisi > 0 ? (
+              <p className="mt-1 text-xs font-medium text-red-700 dark:text-red-400">
+                <TriangleAlert className="mr-1 inline size-3.5" aria-hidden />
+                {t("mutabakatTutmadi", {
+                  sayi: mutabakat.tutmayanSayisi,
+                  zaman: bicim.tarihSaat(mutabakatKaydi.createdAt),
+                })}{" "}
+                <Baglanti href={sekmeAdresi(SEKME_DETAY)}>{t("mutabakatAc")} →</Baglanti>
+              </p>
+            ) : (
+              <p className="text-muted-foreground mt-1 text-xs">
+                <CircleCheck className="mr-1 inline size-3.5" aria-hidden />
+                {t("mutabakatTuttu", {
+                  incelenen: mutabakat.incelenen,
+                  tutan: mutabakat.tutan,
+                  zaman: bicim.tarihSaat(mutabakatKaydi.createdAt),
+                })}
+                {mutabakat.incelenemeyenSayisi > 0
+                  ? " " + t("mutabakatIncelenemedi", { sayi: mutabakat.incelenemeyenSayisi })
+                  : null}
+              </p>
+            )
+          ) : null}
         </div>
         <Button asChild>
           <Link href="/hakedis/yukle">
@@ -925,6 +992,58 @@ export default async function HakedisSayfasi({
               etiket: ortak("detay"),
               adres: sekmeAdresi(SEKME_DETAY),
               icerik: (
+                <div className="space-y-4">
+                {/* K384 — TUTMAYAN ÖDEME EMİRLERİ: her emir o ödemeyi süzülmüş açar (İlke #16). */}
+                {mutabakat !== null && mutabakat.tutmayanSayisi > 0 ? (
+                  <div className="max-w-3xl rounded-md border border-red-300 p-3 dark:border-red-800">
+                    <p className="text-sm font-medium text-red-700 dark:text-red-400">
+                      {t("mutabakatListeBaslik", { sayi: mutabakat.tutmayanSayisi })}
+                    </p>
+                    <p className="text-muted-foreground mb-2 text-xs">{t("mutabakatListeNotu")}</p>
+                    <div className="overflow-x-auto rounded-md border">
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead>{t("mutabakatSutunGun")}</TableHead>
+                            <TableHead>{t("mutabakatSutunEmir")}</TableHead>
+                            <TableHead className="text-right">{t("mutabakatSutunTrendyol")}</TableHead>
+                            <TableHead className="text-right">{t("mutabakatSutunDefter")}</TableHead>
+                            <TableHead className="text-right">{t("mutabakatSutunFark")}</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {mutabakat.tutmayan.map((s) => (
+                            <TableRow key={s.emir}>
+                              <TableCell className="whitespace-nowrap">
+                                {s.gun ? bicim.tarih(new Date(`${s.gun}T12:00:00Z`)) : "—"}
+                              </TableCell>
+                              <TableCell>
+                                <Baglanti href={mutabakatEmirAdresi(s.emir)}>{s.emir}</Baglanti>
+                              </TableCell>
+                              <TableCell className="text-right whitespace-nowrap tabular-nums">
+                                {bicim.para(s.trendyol, "TRY")}
+                              </TableCell>
+                              <TableCell className="text-right whitespace-nowrap tabular-nums">
+                                {bicim.para(s.defter, "TRY")}
+                              </TableCell>
+                              <TableCell className="text-right font-medium whitespace-nowrap tabular-nums">
+                                {bicim.para(s.fark, "TRY")}
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </div>
+                    {mutabakat.tutmayanSayisi > mutabakat.tutmayan.length ? (
+                      <p className="mt-1 text-xs font-medium">
+                        {t("listeKesildi", {
+                          gosterilen: mutabakat.tutmayan.length,
+                          toplam: mutabakat.tutmayanSayisi,
+                        })}
+                      </p>
+                    ) : null}
+                  </div>
+                ) : null}
                 <OdemeOzeti
                   kip={odemeKipi}
                   sorgu={odemeSorgusu}
@@ -935,6 +1054,7 @@ export default async function HakedisSayfasi({
                   sp={sp}
                   kapsamDisiKanal={odemeKapsamDisiKanal}
                 />
+                </div>
               ),
             },
             {
@@ -1282,7 +1402,7 @@ export default async function HakedisSayfasi({
                             />
                           </TableCell>
                           <TableCell className="text-muted-foreground">
-                            {kayit.rawType ?? kayit.code}
+                            {turAdi(kayit)}
                           </TableCell>
                           <TableCell className="text-right whitespace-nowrap">
                             {bicim.para(kayit.amount, kayit.currency)}

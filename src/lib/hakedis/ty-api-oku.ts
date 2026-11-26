@@ -76,7 +76,29 @@ export type TyFinansKaydi = {
    */
   transactionDate?: number | null;
   currency?: string | null;
+  /**
+   * K384 — Trendyol'un satıra yazdığı açıklama. Sipariş dışı kalemde kalemin NE
+   * olduğunu yalnız bu söyler: aynı «Tedarikçi Faturası» tipi bir gün «TZM Tazmin
+   * Faturası», bir gün «MP Kargo İtiraz İade Faturası» taşıyor (ölçüldü 26.11.2026).
+   */
+  description?: string | null;
 };
+
+/**
+ * K384 — açıklama `rawRow`a bu ayraçla eklenir ve AYNI dosyadaki `hamdanAciklama`
+ * ile geri okunur (yazan ile okuyan tek gövde; ayraç iki yerde yazılmaz).
+ * ⛔ Açıklama `rawType`a KONMAZ: `rawType` satır anahtarının parçası, Excel'den
+ * gelmiş aynı kayıt ikinci kez yazılırdı.
+ */
+export const ACIKLAMA_AYRACI = " ¦ ";
+
+export function hamdanAciklama(rawRow: string | null | undefined): string | null {
+  if (!rawRow) return null;
+  const i = rawRow.indexOf(ACIKLAMA_AYRACI);
+  if (i < 0) return null;
+  const a = rawRow.slice(i + ACIKLAMA_AYRACI.length).trim();
+  return a === "" ? null : a;
+}
 
 /** Sipariş no'suna bağlı, `/settlements` ucundan gelen satır tipleri. */
 export const TY_API_SIPARIS_TIPLERI = [
@@ -98,7 +120,21 @@ export const TY_API_SIPARIS_TIPLERI = [
  * ikisi de `/settlements`teki satırların TOPLAMINI ikinci kez anlatıyor
  * (ölçüldü 19.09.2026) — kalem olarak yazılsalar parayı İKİ KEZ sayardık.
  */
-export const TY_API_SIPARIS_DISI_TIPLERI = ["Stoppage", "DeductionInvoices"] as const;
+export const TY_API_SIPARIS_DISI_TIPLERI = [
+  "Stoppage",
+  "DeductionInvoices",
+  /**
+   * K384 (26.11.2026) — Trendyol'un BİZE ödediği sipariş dışı kalemler. Çekim
+   * bunları hiç istemiyordu; ödeme emrine giriyor, deftere girmiyordu. 200 günlük
+   * ölçüm: «Tedarikçi Faturası» 6 kayıt (TZM Tazmin ₺1.184 · kargo itiraz iadesi ·
+   * kurumsal kampanya faturası) · «Tahsilat Fişi» 1 kayıt (₺700). Hepsi alacak.
+   * `CashAdvance` · `WireTransfer` · `FinancialItem` aynı pencerede 0 kayıt;
+   * `SupplierFinance` uç 400 dönüyor (tip adı kabul edilmiyor). Yarın başka bir
+   * tip doğarsa bunu ödeme emri mutabakatı söyler (`odemeEmriMutabakati`).
+   */
+  "ReturnInvoice",
+  "IncomingTransfer",
+] as const;
 
 function paraBirimiCoz(ham: string | null | undefined): Currency {
   return ham?.trim().toUpperCase() === "EUR" ? "EUR" : "TRY";
@@ -184,8 +220,126 @@ export function tyApiSatiriniOku(
     odemeTarihi: odemeGunu,
     urunKodu: kayit.barcode ?? null,
     satirNo: 0,
-    ham: `${kayit.transactionType} · ${kayit.orderNumber ?? "-"} · ${tutar}`,
+    ham:
+      `${kayit.transactionType} · ${kayit.orderNumber ?? "-"} · ${tutar}` +
+      (kayit.description?.trim() ? ACIKLAMA_AYRACI + kayit.description.trim() : ""),
   };
+}
+
+/**
+ * ═══════════════════════════════════════════════════════════════════════════
+ *  K384 — ÖDEME EMRİ MUTABAKATI (SAF GÖVDE)
+ * ---------------------------------------------------------------------------
+ *  Trendyol'un bankaya yatırdığı tutar (`PaymentOrder` kaydı) ile defterde o
+ *  emre bağlı kalemlerin toplamını karşılaştırır. Tutmayan emir, çekimin
+ *  istemediği bir kalem tipi var demektir — bankaya bakmadan görünür.
+ *
+ *  ⛔ `PaymentOrder` kaydının tutarı `debt`te gelir (ölçüldü: 25/25 kayıt
+ *  `credit=0`), yön işareti taşımaz; yatırılan tutar MUTLAK değerdir.
+ *  ⛔ Defterde emre bağlı HİÇ kalem yoksa sonuç «tutmadı» değil «incelenemedi»:
+ *  boş defter ile tutan defter aynı görünmesin (boş sonuç ≠ temiz sonuç).
+ * ═══════════════════════════════════════════════════════════════════════════
+ */
+export type EmirMutabakatSatiri = {
+  emir: string;
+  /** Emrin gerçek ödeme günü (ISO gün) — bilinmiyorsa null. */
+  gun: string | null;
+  trendyol: number;
+  defter: number;
+  fark: number;
+};
+
+export type EmirMutabakati = {
+  incelenen: number;
+  tutan: number;
+  tutmayan: EmirMutabakatSatiri[];
+  /** Defterde bu emre bağlı tek kalem yok — karşılaştırılamadı. */
+  incelenemeyen: EmirMutabakatSatiri[];
+};
+
+export function odemeEmriMutabakati(
+  emirKayitlari: readonly TyFinansKaydi[],
+  defterToplamlari: ReadonlyMap<string, { toplam: number; adet: number }>,
+): EmirMutabakati {
+  const emirler = new Map<string, { tutar: number; gun: string | null }>();
+  for (const k of emirKayitlari) {
+    const emir =
+      k.paymentOrderId !== null && k.paymentOrderId !== undefined
+        ? String(k.paymentOrderId)
+        : String(k.id ?? "");
+    if (emir === "" || emir === "null" || emir === "undefined") continue;
+    const tutar = Math.abs((k.debt ?? 0) - (k.credit ?? 0));
+    const ham = k.paymentDate ?? k.transactionDate;
+    const t = ham === null || ham === undefined ? null : new Date(ham);
+    const gun = t && !Number.isNaN(t.getTime()) ? t.toISOString().slice(0, 10) : null;
+    emirler.set(emir, { tutar, gun });
+  }
+  const sonuc: EmirMutabakati = { incelenen: 0, tutan: 0, tutmayan: [], incelenemeyen: [] };
+  for (const [emir, e] of emirler) {
+    sonuc.incelenen++;
+    const d = defterToplamlari.get(emir);
+    const defter = d ? Math.round(d.toplam * 100) / 100 : 0;
+    const trendyol = Math.round(e.tutar * 100) / 100;
+    const fark = Math.round((trendyol - defter) * 100) / 100;
+    const satir = { emir, gun: e.gun, trendyol, defter, fark };
+    if (!d || d.adet === 0) sonuc.incelenemeyen.push(satir);
+    else if (Math.abs(fark) >= 0.01) sonuc.tutmayan.push(satir);
+    else sonuc.tutan++;
+  }
+  const yeniOnce = (a: EmirMutabakatSatiri, b: EmirMutabakatSatiri) =>
+    (b.gun ?? "").localeCompare(a.gun ?? "");
+  sonuc.tutmayan.sort(yeniOnce);
+  sonuc.incelenemeyen.sort(yeniOnce);
+  return sonuc;
+}
+
+/** İz adı — çekim YAZAR, `/hakedis` OKUR; iki yerde iki ad olmasın. */
+export const ODEME_MUTABAKATI_IZI = "TY_ODEME_MUTABAKATI";
+
+/** İzin içindeki özet — liste kırpılmış olabilir, SAYILAR tamdır. */
+export type MutabakatIzi = {
+  incelenen: number;
+  tutan: number;
+  tutmayanSayisi: number;
+  tutmayan: EmirMutabakatSatiri[];
+  incelenemeyenSayisi: number;
+};
+
+/**
+ * İz metnini okur. ⛔ Çözülemeyen iz `null` döner ve ekran «okunamadı» der —
+ * bozuk bir iz «0 tutmayan» diye okunup temiz sanılmasın (susturma kuralı:
+ * çözülemeyen iz susturmaz).
+ */
+export function mutabakatIziniOku(detail: string | null | undefined): MutabakatIzi | null {
+  if (!detail) return null;
+  let ham: unknown;
+  try {
+    ham = JSON.parse(detail);
+  } catch {
+    return null;
+  }
+  if (typeof ham !== "object" || ham === null) return null;
+  const o = ham as Record<string, unknown>;
+  const sayi = (x: unknown) => (typeof x === "number" && Number.isFinite(x) ? x : null);
+  const incelenen = sayi(o.incelenen);
+  const tutan = sayi(o.tutan);
+  const tutmayanSayisi = sayi(o.tutmayanSayisi);
+  const incelenemeyenSayisi = sayi(o.incelenemeyenSayisi);
+  if (incelenen === null || tutan === null || tutmayanSayisi === null || incelenemeyenSayisi === null) {
+    return null;
+  }
+  if (!Array.isArray(o.tutmayan)) return null;
+  const tutmayan: EmirMutabakatSatiri[] = [];
+  for (const s of o.tutmayan) {
+    if (typeof s !== "object" || s === null) return null;
+    const r = s as Record<string, unknown>;
+    const trendyol = sayi(r.trendyol);
+    const defter = sayi(r.defter);
+    const fark = sayi(r.fark);
+    if (typeof r.emir !== "string" || trendyol === null || defter === null || fark === null) return null;
+    tutmayan.push({ emir: r.emir, gun: typeof r.gun === "string" ? r.gun : null, trendyol, defter, fark });
+  }
+  return { incelenen, tutan, tutmayanSayisi, tutmayan, incelenemeyenSayisi };
 }
 
 export function tyApiSatirlariniOku(

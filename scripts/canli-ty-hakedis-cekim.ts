@@ -55,6 +55,8 @@ import { satirAnahtari } from "../src/lib/hakedis/okuyucu";
 import { izYaz } from "../src/lib/iz";
 import {
   odemeEmriGunleriniCoz,
+  ODEME_MUTABAKATI_IZI,
+  odemeEmriMutabakati,
   TY_API_SIPARIS_DISI_TIPLERI,
   TY_API_SIPARIS_TIPLERI,
   tyApiSatirlariniOku,
@@ -109,6 +111,8 @@ export type TyHakedisCekimOzeti = {
   tutarsiz: number;
   netToplam: number;
   hataSayisi: number;
+  /** K384 — Trendyol'un yatırdığıyla defterin tutmadığı ödeme emri sayısı. */
+  mutabakatTutmayan?: number;
 };
 
 /**
@@ -523,6 +527,64 @@ export async function tyHakedisCekimKos(ayar: {
   }
   if (tazelenecekler.length > 0) {
     console.log(`✓ ${tazelenecekler.length} kalem tazelendi (ödeme durumu ve/veya ödeme emri no).`);
+  }
+
+  /**
+   * ═══ K384 — ÖDEME EMRİ MUTABAKATI (26.11.2026) ═══
+   * Trendyol'un yatırdığı tutar ↔ defterde o emre bağlı kalemlerin toplamı.
+   * Yazımlardan SONRA ölçülür: bu koşumun yazdığı kalemler de sayılır.
+   * Kuru koşumda yalnız ekrana basılır; yazımda `TY_ODEME_MUTABAKATI` izine
+   * gider ve `/hakedis` en son izi gösterir.
+   * ⚠ Bir emri tutmayan ilan etmeden önce: ödeme emri çağrısı HATA verdiyse o
+   * pencerenin emirleri listede hiç yoktur — «incelenen» sayısı bunu söyler.
+   */
+  const emirNolari = [...odemeGunleri.keys()];
+  const defterGruplari =
+    emirNolari.length === 0
+      ? []
+      : await prisma.settlementItem.groupBy({
+          by: ["paymentOrderId"],
+          where: { channelAccountId: hesap.id, paymentOrderId: { in: emirNolari } },
+          _sum: { amount: true },
+          _count: { _all: true },
+        });
+  const defterToplamlari = new Map(
+    defterGruplari.map((g) => [
+      String(g.paymentOrderId),
+      { toplam: Number(g._sum.amount?.toString() ?? 0), adet: g._count._all },
+    ]),
+  );
+  const mutabakat = odemeEmriMutabakati(odemeEmriKayitlari, defterToplamlari);
+  ozet.mutabakatTutmayan = mutabakat.tutmayan.length;
+  console.log(
+    `\nÖdeme emri mutabakatı: ${mutabakat.incelenen} emir · ${mutabakat.tutan} tuttu · ` +
+      `${mutabakat.tutmayan.length} TUTMADI · ${mutabakat.incelenemeyen.length} incelenemedi (defterde kalem yok)`,
+  );
+  for (const s of mutabakat.tutmayan) {
+    console.log(
+      `   ⛔ emir ${s.emir} · ${s.gun ?? "gün ?"} · Trendyol ${para(s.trendyol)} · defter ${para(s.defter)} · fark ${para(s.fark)}`,
+    );
+  }
+  if (YAZ) {
+    await izYaz(
+      {
+        action: ODEME_MUTABAKATI_IZI,
+        targetType: "ChannelAccount",
+        targetId: hesap.id,
+        userId: null,
+        /** Liste kırpılır, SAYILAR kırpılmaz — iz `TEXT` tavanına çarpmasın (K-kargo vakası). */
+        detail: JSON.stringify({
+          pencereGun: TARAMA_GUN,
+          incelenen: mutabakat.incelenen,
+          tutan: mutabakat.tutan,
+          tutmayanSayisi: mutabakat.tutmayan.length,
+          tutmayan: mutabakat.tutmayan.slice(0, 40),
+          incelenemeyenSayisi: mutabakat.incelenemeyen.length,
+          incelenemeyen: mutabakat.incelenemeyen.slice(0, 20),
+        }),
+      },
+      prisma,
+    );
   }
 
   /**

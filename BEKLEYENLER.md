@@ -13,6 +13,62 @@
 
 ---
 
+## 🔴 K384 — TRENDYOL ÖDEMESİNE GİREN AMA DEFTERE GİRMEYEN ALACAKLAR + ÖDEME EMRİ MUTABAKATI · 26.11.2026 · [YAZILDI — KURU KOŞUM + YAYIN BEKLİYOR]
+
+**Kullanıcı 26.11.2026:** önceki oturumun 4 maddelik önerisine (ekran görüntüsü) _«yapalim»_. Öneri 25.11 oturumundan; o
+oturumun ölçümleri panoya YAZILMAMIŞTI — bu turda Trendyol API'sinden yeniden ölçüldü (`scripts/tmp/ty-virman-olcum.ts`,
+`scripts/tmp/ty-ek-tip-olcum.ts`, salt okuma).
+
+**ÖLÇÜLDÜ (Trendyol API, 26.11.2026; canlı defter tarafı ÖLÇÜLEMEDİ — aşağıda):**
+
+| `/otherfinancials` tipi | ham tip | 200 günde | çekimde |
+|---|---|---|---|
+| `ReturnInvoice` | Tedarikçi Faturası | 6 kayıt, hepsi alacak: TZM Tazmin ₺1.184 (16.11) · kargo itiraz iadesi ₺38,58 (01.11) · ₺89,51 (01.06) · kurumsal kampanya faturası ₺341,90 (25.06) · ₺172,66 (25.07) | ⛔ YOKTU |
+| `IncomingTransfer` | Tahsilat Fişi | 1 kayıt, ₺700 (25.08, e-Dönüşüm paket bedeli) | ⛔ YOKTU |
+| `CashAdvance` · `WireTransfer` · `FinancialItem` | — | 0 | — |
+| `SupplierFinance` | — | uç 400 (tip adı kabul edilmiyor) | — |
+| `PaymentOrder` | Ödeme | 25 kayıt/90 gün, tutar `debt`te (25/25 `credit=0`) | tarih için okunuyordu |
+
+İki tip ödeme emrine GİRİYOR (`paymentOrderId` dolu), deftere girmiyordu → o emirlerde Trendyol'un yatırdığı ile defter ayrışıyordu.
+Kâr DEĞİŞMEZ: hakediş `DIGER` kalemlerini kâr motoru okumuyor (yalnız hakediş/ödeme ekranları).
+
+**YAPILAN (bu commit, `gelistirme`):**
+① `TY_API_SIPARIS_DISI_TIPLERI` += `ReturnInvoice`, `IncomingTransfer`. Satır anahtarı ham tipten (`Tedarikçi Faturası`) — Excel'den
+  gelmiş aynı `TEF…` kaydı ikinci kez YAZILMAZ (rowKey aynı).
+② Trendyol'un `description`ı `rawRow`a ` ¦ ` ayracıyla eklenir; `hamdanAciklama` geri okur (aynı dosya, tek gövde). Ödeme dökümünde
+  ve bekleyen kalem listesinde tür «Tedarikçi Faturası — TZM Tazmin Faturası» yazar; tür dökümü bu ada göre ayrı satır olur.
+  ⛔ Açıklama `rawType`a KONMADI (satır anahtarını değiştirirdi). Şema/migration YOK.
+③ **Ödeme emri mutabakatı** (`odemeEmriMutabakati`, saf): her çekimde, yazımdan SONRA, `PaymentOrder` tutarı ↔ defterde o emre bağlı
+  kalemlerin toplamı. Üç kova ayrı: tuttu · TUTMADI · incelenemedi (defterde kalem yok). Yazımda `TY_ODEME_MUTABAKATI` izi (liste
+  kırpılır ≤40, sayılar tam). `/hakedis` başlığında tek satır hüküm (TY ya da «Tümü» seçiliyken; iz yoksa «henüz çalışmadı», bozuk
+  iz «okunamadı — temiz sayılmaz»); tutmayan liste **Detay** sekmesinde, her ödeme no o ödemeyi süzülmüş açar (İlke #16).
+④ Bekçi `hakedis:dogrula` **+22 ölçüt** (yeni bölüm, `BOLUM_SAYISI` 13→14). Mutasyon elle (scratchpad harness, kopyadan geri yazım):
+  zararsız yorum **YEŞİL** · 10 bozma **KIRMIZI** (iki tip çıkarıldı · açıklama eklenmiyor · tutmayan dalı · incelenemeyen dalı ·
+  işaretli emir tutarı · iz sayı kapısı · sıralama · çekim iz adı · ekran açıklamasız tür). `tsc` ✓ · eslint (4 dosya) ✓ ·
+  `i18n:kontrol` ✓ (13 yeni anahtar, tr+en) · `iz:dogrula` ✓. i18n: ✓.
+
+⛔ **AÇIK:**
+· **① KURU KOŞUM YAPILAMADI** — 26.11 öğleden sonra bu bilgisayardan canlı veritabanına bağlantı `pool timeout` (3 deneme); site
+  `/giris` 200 dönüyordu. Mutabakatın gerçek veride ne dediği (kaç emir tutuyor, 25.11'de görülen **₺56,86** farkı kalıyor mu)
+  ÖLÇÜLMEDİ. Yayından ÖNCE: `npm run canli:ty-hakedis-cekim` (yazmaz) → «Ödeme emri mutabakatı» satırı okunur. Tutmayan emir çıkarsa
+  önce sebebi bulunur; yanlış alarm üreten bir kutu yayımlanmaz (K49).
+· **② Geçmiş (öneri madde 4) YAPILMADI:** Excel'den gelmiş 4 «Tedarikçi Faturası» (toplam ₺4.304,88, 25.11 oturumunun rakamı —
+  bu turda yeniden ölçülmedi) ödeme emirsiz duruyor. Geniş taramayla (`--gun=300`) emir no'larının dolması denenecek; önce kuru
+  koşum, sonra ikinci onay.
+· **③ Tazminat kaydı** — ₺1.184'ün `/tazminat`ta karşılığı yok; Trendyol faturada sipariş no vermediği için otomatik eşleşmez.
+  Bu işe katılmadı (hakedişi düzeltir, kârı değiştirmez).
+
+**Halil test listesi (kuru koşum temizse, yayından sonra):**
+① `bezirga.com/hakedis` → başlıkta senkron satırının altında «Trendyol ödeme kontrolü: N ödemenin N tanesi … kuruşuna tuttu» (ilk
+  otomatik çekimden sonra).
+② Detay sekmesi → Geçmiş ödemeler → **16.11.2026** ödemesi (emir `79127939`) → aç → tür dökümünde **«Tedarikçi Faturası — TZM Tazmin
+  Faturası · 1 · ₺1.184,00»**; ödemenin toplamı Trendyol panelindeki 16.11 ödemesiyle **kuruşuna** aynı.
+③ Aynı yerde **01.11.2026** ödemesi (emir `78610207`) → «Tedarikçi Faturası — MP Kargo İtiraz İade Faturası · ₺38,58».
+④ Bir ödeme tutmazsa başlık kırmızı «N Trendyol ödemesi … tutmuyor → Hangileri»; tıklayınca Detay'da liste, ödeme no'ya basınca o
+  ödeme süzülmüş açılır.
+
+---
+
 ## 🔴 K383 — «0 STOKLU OLANI PASİFE ALAMADIM»: AKTİF KUTUSU SUNUCUYA HİÇ GİTMİYORDU · 21.11.2026 · [YAZILDI — YAYIN BEKLİYOR]
 
 **Kullanıcı 21.11.2026 (ekran görüntüsü):** Weewell WMV865 ikiz kaydı (SKU `8682911650349` · Firma SKU `KAME-WWL-0001` ·

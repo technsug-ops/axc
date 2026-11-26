@@ -50,7 +50,11 @@ import {
   siparisNetleri,
 } from "../src/lib/hakedis/eslestir";
 import {
+  ACIKLAMA_AYRACI,
+  hamdanAciklama,
+  mutabakatIziniOku,
   odemeEmriGunleriniCoz,
+  odemeEmriMutabakati,
   TY_API_SIPARIS_DISI_TIPLERI,
   tyApiSatiriniOku,
   tyApiSatirlariniOku,
@@ -71,7 +75,7 @@ import {
 
 let basarisiz = 0;
 let calisan = 0;
-const BOLUM_SAYISI = 13;
+const BOLUM_SAYISI = 14;
 /** Asenkron ölçütler (K325-⑦b) — özet bunlar BİTTİKTEN sonra yazılır; sayı da ayrıca kanıtlanır. */
 const bekleyenler: Promise<unknown>[] = [];
 let asenkronKontrol = 0;
@@ -1603,6 +1607,110 @@ console.log("\nHB GERÇEK KESİNTİ — HAKEDİŞTE KESİLEN ESAS (K325-⑦)");
   })());
 }
 kosanBolumler.push("hb-gercek-kesinti");
+
+// ===========================================================================
+//  K384 — TY SİPARİŞ DIŞI ALACAKLAR + ÖDEME EMRİ MUTABAKATI (26.11.2026)
+// ===========================================================================
+{
+  console.log("\nK384 — Tedarikçi Faturası · Tahsilat Fişi · ödeme emri mutabakatı");
+
+  /* ① Çekim iki türü İSTİYOR (canlı ölçüm 26.11: ikisi de ödeme emrine giriyordu, deftere girmiyordu). */
+  const disi = TY_API_SIPARIS_DISI_TIPLERI as readonly string[];
+  kontrol("çekim «Tedarikçi Faturası»nı istiyor (ReturnInvoice)", disi.includes("ReturnInvoice"), disi);
+  kontrol("çekim «Tahsilat Fişi»ni istiyor (IncomingTransfer)", disi.includes("IncomingTransfer"), disi);
+
+  /* ② Gerçek kayıt şekli (TEF2026000000105, canlıdan, kimlik dışı alanlar). */
+  const tazmin = tyApiSatiriniOku({
+    id: "TEF2026000000105",
+    transactionType: "Tedarikçi Faturası",
+    description: "TZM Tazmin Faturası",
+    debt: 0,
+    credit: 1184,
+    sellerRevenue: null,
+    orderNumber: null,
+    paymentOrderId: 79127939,
+    paymentDate: 1794787200000,
+    currency: "TRY",
+  });
+  kontrol("tazmin faturası ALACAK yazılır (+1184)", tazmin.tutar === 1184, tazmin.tutar);
+  kontrol("tazmin faturası ham tipini korur (satır anahtarı Excel'le aynı kalsın)", tazmin.hamTip === "Tedarikçi Faturası", tazmin.hamTip);
+  kontrol("açıklama ham özetten GERİ OKUNUR", hamdanAciklama(tazmin.ham) === "TZM Tazmin Faturası", tazmin.ham);
+  const tahsilat = tyApiSatiriniOku({
+    id: "2869100",
+    transactionType: "Tahsilat Fişi",
+    description: "e-Dönüşüm - Paket Satın Alma Bedeli",
+    debt: 0,
+    credit: 700,
+    paymentOrderId: 76741277,
+    currency: "TRY",
+  });
+  kontrol("tahsilat fişi ALACAK yazılır (+700)", tahsilat.tutar === 700, tahsilat.tutar);
+  const aciklamasiz = tyApiSatiriniOku({ id: "1", transactionType: "Satış", credit: 10, sellerRevenue: 9, orderNumber: "11" });
+  kontrol("açıklamasız kayıtta ayraç YOK", !aciklamasiz.ham.includes(ACIKLAMA_AYRACI) && hamdanAciklama(aciklamasiz.ham) === null, aciklamasiz.ham);
+  kontrol("boş/eski ham özet açıklama üretmez", hamdanAciklama(null) === null && hamdanAciklama("Satış · 11 · 9") === null);
+
+  /* ③ Mutabakat — üç kova ayrı: tuttu · tutmadı · incelenemedi. */
+  const emir = (no: number, debt: number, gun: string) => ({
+    id: String(no),
+    transactionType: "Ödeme",
+    debt,
+    credit: 0,
+    paymentOrderId: no,
+    paymentDate: Date.parse(`${gun}T00:00:00Z`),
+  });
+  const m = odemeEmriMutabakati(
+    [emir(1, 1000, "2026-11-01"), emir(2, 2184, "2026-11-16"), emir(3, 500, "2026-11-10"), emir(4, 300, "2026-11-05"), emir(5, 50, "2026-11-20")],
+    new Map([
+      ["1", { toplam: 1000, adet: 3 }],
+      ["2", { toplam: 1000, adet: 4 }],
+      ["4", { toplam: 299.996, adet: 2 }],
+      ["5", { toplam: 0, adet: 0 }],
+    ]),
+  );
+  kontrol("5 emir incelendi", m.incelenen === 5, m);
+  kontrol("tutan emir (kuruşuna) sayıldı — 1 ve 4", m.tutan === 2, m);
+  kontrol(
+    "eksik kalemli emir TUTMADI, fark = eksik tutar",
+    m.tutmayan.length === 1 && m.tutmayan[0].emir === "2" && m.tutmayan[0].fark === 1184 && m.tutmayan[0].defter === 1000,
+    m.tutmayan,
+  );
+  kontrol(
+    "defterde kalemi olmayan emir «tutmadı» DEĞİL «incelenemedi» (boş ≠ temiz ≠ fark)",
+    m.incelenemeyen.map((s) => s.emir).sort().join(",") === "3,5",
+    m.incelenemeyen,
+  );
+  kontrol("tutmayan emrin günü taşınır", m.tutmayan[0]?.gun === "2026-11-16", m.tutmayan[0]);
+  const iki = odemeEmriMutabakati(
+    [emir(6, 10, "2026-10-01"), emir(7, 10, "2026-11-01")],
+    new Map([["6", { toplam: 0, adet: 1 }], ["7", { toplam: 0, adet: 1 }]]),
+  );
+  kontrol("tutmayanlar yeniden eskiye sıralı", iki.tutmayan.map((s) => s.emir).join(",") === "7,6", iki.tutmayan);
+
+  /* ④ İz okuyucusu: yazılan şekil geri okunur; bozuk iz «temiz» sayılmaz. */
+  const iz = JSON.stringify({ pencereGun: 45, incelenen: 5, tutan: 2, tutmayanSayisi: 1, tutmayan: m.tutmayan, incelenemeyenSayisi: 2, incelenemeyen: m.incelenemeyen });
+  const okunan = mutabakatIziniOku(iz);
+  kontrol(
+    "iz geri okunur (sayılar + liste)",
+    okunan !== null && okunan.tutmayanSayisi === 1 && okunan.tutmayan[0]?.emir === "2" && okunan.incelenemeyenSayisi === 2 && okunan.incelenen === 5,
+    okunan,
+  );
+  kontrol("bozuk JSON iz → null (okunamadı)", mutabakatIziniOku("{bozuk") === null);
+  kontrol("sayısı eksik iz → null", mutabakatIziniOku(JSON.stringify({ incelenen: 5, tutan: 5, tutmayan: [], incelenemeyenSayisi: 0 })) === null);
+  kontrol(
+    "satırı bozuk iz → null",
+    mutabakatIziniOku(JSON.stringify({ incelenen: 1, tutan: 0, tutmayanSayisi: 1, tutmayan: [{ emir: "2", trendyol: "x", defter: 0, fark: 0 }], incelenemeyenSayisi: 0 })) === null,
+  );
+
+  /* ⑤ Bağ: çekim izi YAZIYOR, ekran AYNI adla OKUYOR (yorumsuz kaynakta, çağrıya bağlı). */
+  const yorumsuz = (x: string) => x.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/(^|[^:"'`])\/\/[^\n]*/g, "$1");
+  const cekim = yorumsuz(kaynakOku("scripts/canli-ty-hakedis-cekim.ts"));
+  const sayfa = yorumsuz(kaynakOku("src/app/hakedis/page.tsx"));
+  kontrol("çekim mutabakatı ödeme emri kayıtlarıyla hesaplıyor", /odemeEmriMutabakati\(odemeEmriKayitlari,\s*defterToplamlari\)/.test(cekim));
+  kontrol("çekim izi ortak adla yazıyor", /action:\s*ODEME_MUTABAKATI_IZI,/.test(cekim));
+  kontrol("ekran izi ortak adla okuyor", /where:\s*\{\s*action:\s*ODEME_MUTABAKATI_IZI\s*\}/.test(sayfa));
+  kontrol("ödeme dökümünde tür adı açıklamayı taşıyor", /tur:\s*turAdi\(k\),/.test(sayfa));
+}
+kosanBolumler.push("ty-mutabakat");
 
 // ===========================================================================
 Promise.all(bekleyenler).then(
