@@ -13,7 +13,40 @@
 
 ---
 
-## 🔴 K384 — TRENDYOL ÖDEMESİNE GİREN AMA DEFTERE GİRMEYEN ALACAKLAR + ÖDEME EMRİ MUTABAKATI · 26.11.2026 · [YAZILDI — KURU KOŞUM + YAYIN BEKLİYOR]
+## 🟡 K385 — PAKET KAMERASI: OKUTUNCA KAYIT, SİPARİŞ NUMARASIYLA VİDEO · 28.11.2026 · [YAZILDI — `gelistirme`; TÜRKİYE DENEMESİ + SIR + YAYIN BEKLİYOR]
+
+**Kullanıcı 28.11.2026:** _«Sipariş etiketini 1. okuttuğumda kamera kayda başlasın, 2. okuttuğumda kapansın ve sipariş
+numarasıyla bilgisayarımda gösterdiğim yere kaydetsin.»_ Kararlar: 2. okutma bitirir · unutulursa **7 dk** sonra kapanır ·
+**sürekli kayıt YOK** (yalnız okutunca) · silme kararı kullanıcıda, varsayılan hiç silinmez.
+Tasarım: [docs/paket-kamera-tasarimi.md](docs/paket-kamera-tasarimi.md).
+
+**[KOŞTU] Adım 1 — deneme (28.11):** `araclar/paket-kamera/deneme.cmd` Türkiye bilgisayarında: Hikvision DS-2CD1047G2H-LIUF
+(`192.168.1.103`, NVR yok) → 10 sn, **ses var, 1,09 MB**, `D:\AXCALI SİPARİŞ KAYITLARI`'na yazıldı. (ffmpeg `winget` ile kuruldu.)
+
+**[YAZILDI] 28.11 (kullanıcı «hadi başlayalım yazmaya»; önceki video kapanıp yenisi başlar kararı onaylı):**
+· Kural saf gövdede `src/lib/paket-kamera/kayit-durumu.ts` (okutma → BAŞLAT/BİTİR · ekran durumu · 7 dk tavan).
+· Uçlar `/api/paket-kamera/komut` (GET, salt okuma) · `/durum` (POST, `PAKET_VIDEO_DURUM` izi); kapı `PAKET_KAMERA_SIRRI`
+  (`CRON_SECRET` DEĞİL — o sır fiyat yazan uçları da açıyor), yanlış sır 404; `ACIK_YOLLAR`a eklendi.
+· `/paketle`: sipariş bulununca `kameraOkutma`, şerit `kamera-seridi.tsx` (Kayıtta / kaydedildi / BAŞLAMADI / yanıtsız).
+· Program `araclar/paket-kamera/` (kurulum · kayit-programi · `-Deneme` kipi Bezirga'sız). Migration YOK, yeni izin YOK.
+· ÖLÇÜLDÜ maliyet: Vercel ücretli plan, 25→26.11 çağrı bedeli $0,018/gün; 2 sn sorma ≈ +$0,026/gün. Tek yol (localhost yolu
+  yazılmadı — gerekçe tasarım §4.2).
+· Bekçi `paket-kamera:dogrula` 40 ölçüt, 6 bölüm sayaçlı. Mutasyon (scratchpad harness, kopyadan geri yazım): zararsız
+  YEŞİL · 13 bozma KIRMIZI. ⛔ İlk turda «boş sır» ölçütü KÖRDÜ: `NextRequest` başlık sonundaki boşluğu kırpıyor, test
+  sınadığı durumu hiç kurmuyordu → ham istekle düzeltildi, kırmızı görüldü. tsc ✓ · eslint ✓ · i18n ✓ (13 anahtar).
+⛔ **AÇIK:** ③ Türkiye'de `kayit-deneme.cmd` (Bezirga'sız) · ④ `PAKET_KAMERA_SIRRI` Vercel'e + kurulumda programa · yayın ·
+⑤ Halil testi · sipariş sayfasında «Paketleme videosu» satırı YAZILMADI · telefon yolunun ilk hafta faturası ve
+`[sicak] bağlantı N/25` izlenecek.
+
+---
+
+## 🔴 K384 — TRENDYOL ÖDEMESİNE GİREN AMA DEFTERE GİRMEYEN ALACAKLAR + ÖDEME EMRİ MUTABAKATI · 26.11.2026 · [CANLIDA 27.11.2026 — HALİL TESTİ BEKLİYOR]
+
+**YAYIN 27.11.2026 (kullanıcı «yayınla»):** `main` f215a57b → **50836006** (push 173/173) · GitHub durum «Vercel – axc» **success**
+09:47:09Z · `/giris` 200 · `canli:yetki` ✓ (CEO/Sahip 34/34). ⚠ Aynı commit'te «Vercel – bezirga-tanitim» **failure** — YENİ DEĞİL
+(21.11 yayınında da failure); K374'te kaldırılan tanıtım sitesinin Vercel projesi hâlâ depoya bağlı. Kapatılması kullanıcı kararı.
+⚠ Yayın Vercel MCP olmadan doğrulandı (bu oturumda araç yok): kanıt GitHub commit durumu; bezirga.com takma adının bu dağıtıma
+geçtiği AYRICA ölçülmedi.
 
 **Kullanıcı 26.11.2026:** önceki oturumun 4 maddelik önerisine (ekran görüntüsü) _«yapalim»_. Öneri 25.11 oturumundan; o
 oturumun ölçümleri panoya YAZILMAMIŞTI — bu turda Trendyol API'sinden yeniden ölçüldü (`scripts/tmp/ty-virman-olcum.ts`,

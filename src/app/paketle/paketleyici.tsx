@@ -4,7 +4,8 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { MapPin, PackageCheck, RotateCcw } from "lucide-react";
 
-import { paketlemeIcinAra, type PaketAramasi } from "@/app/paketle/actions";
+import { kameraOkutma, paketlemeIcinAra, type PaketAramasi } from "@/app/paketle/actions";
+import { KameraSeridi, type KameraIstegi } from "@/app/paketle/kamera-seridi";
 import {
   paketlemeyiGeriAl,
   paketlendiIsaretle,
@@ -129,6 +130,8 @@ export function Paketleyici({
     { durum: "BULUNDU" }
   > | null>(baslangic && baslangic.durum !== "BULUNDU" ? baslangic : null);
   const [bekliyor, basla] = useTransition();
+  /** K385 — paket kamerası: son okutmanın kayıt komutu (BAŞLAT/BİTİR). */
+  const [kamera, setKamera] = useState<KameraIstegi | null>(null);
 
   const adim = siradakiAdim({ siparis, sonOkumaEslestiMi });
 
@@ -147,6 +150,16 @@ export function Paketleyici({
       setOkunmayanKod(null);
       setUrunKodu("");
       if (cevap.durum === "BULUNDU") urunOdagi.current?.focus();
+      /* K385 — sipariş bulunduysa kamera komutu: kayıt açıksa BİTİR, değilse BAŞLAT.
+         Karar sunucuda (`lib/paket-kamera/kayit-durumu.ts`). */
+      if (cevap.durum === "BULUNDU") {
+        const k = await kameraOkutma(cevap.siparis.saleId);
+        setKamera(
+          "ok" in k
+            ? { tur: "KOMUT", baslaKomutId: k.baslaKomutId, komut: k.komut, siparisKodu: cevap.siparis.siparisKodu ?? cevap.siparis.gonderiKodu }
+            : { tur: "YAZILAMADI" },
+        );
+      }
     });
   };
 
@@ -282,6 +295,13 @@ export function Paketleyici({
           placeholder={t("kargoKoduIpucu")}
           kameraBasligi={t("kargoKoduEtiketi")}
         />
+
+        {kamera ? (
+          <KameraSeridi
+            key={kamera.tur === "KOMUT" ? `${kamera.baslaKomutId}-${kamera.komut}` : "yazilamadi"}
+            istek={kamera}
+          />
+        ) : null}
 
         {/*
           ⚠ SESSİZ BAŞARISIZLIK YASAK (İlke #5) — VE "BULUNAMADI" ÜÇE AYRILIR.

@@ -4738,7 +4738,20 @@
     "bulunamadiKargoyaVerilmis": "Bu kod {siparis} numaralı siparişe ait — ama o sipariş KARGOYA VERİLMİŞ olarak işaretli. Paketlenecek siparişler burada çıkmaz.",
     "bulunamadiOnayBekliyor": "Bu kod {siparis} numaralı siparişe ait — sipariş API ile geldi ve ONAY BEKLİYOR. Panelden onaylayın; stok düşünce burada paketlenir.",
     "bulunamadiIptal": "Bu kod {siparis} numaralı siparişe ait — ama o sipariş İPTAL edilmiş.",
-    "rafEslesti": "{kod} rafındasınız — bu siparişten burada {adet} kalem var. Ürünü okutunca teyitlenir."
+    "rafEslesti": "{kod} rafındasınız — bu siparişten burada {adet} kalem var. Ürünü okutunca teyitlenir.",
+    "kameraBekliyor": "Kamera kaydı başlatılıyor… «● Kayıtta» yazısını bekleyin.",
+    "kameraKayitta": "● Kayıtta — {siparis} — {sure}",
+    "kameraIpucu": "Paketlemeye başlayabilirsiniz. Bitince sipariş etiketini yeniden okutun; unutulursa kayıt 7 dakikada kendiliğinden kapanır.",
+    "kameraBitiriliyor": "Kayıt bitiriliyor…",
+    "kameraKaydedildi": "Video kaydedildi — {dosya} · {sure} · {boyut}",
+    "kameraKaydedildiOtomatik": "7 dakika doldu, kayıt kendiliğinden kapandı — {dosya} · {sure} · {boyut}",
+    "kameraHata": "Kayıt BAŞLAMADI — {sebep}",
+    "kameraHataBilinmeyen": "kayıt programı sebep bildirmedi",
+    "kameraYanitsiz": "Kayıt BAŞLAMADI — kayıt programı yanıt vermiyor. Paketleme bilgisayarı açık mı, kayıt programı çalışıyor mu?",
+    "kameraKomutYazilamadi": "Kamera komutu gönderilemedi — kayıt BAŞLAMADI. Etiketi yeniden okutun.",
+    "kameraDurumOkunamadi": "Kayıt durumu şu an okunamıyor; yeniden deneniyor.",
+    "kameraSure": "{dk} dk {sn} sn",
+    "kameraBoyut": "{mb} MB"
   },
   "Depo": {
     "baslik": "Depo kurulumu",

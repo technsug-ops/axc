@@ -418,6 +418,7 @@
     "parti-maliyeti-mutasyon:kontrol": "tsx scripts/parti-maliyeti-mutasyon-kontrol.ts",
     "pano:sonraki": "tsx scripts/pano-sonraki.ts",
     "iz:dogrula": "tsx scripts/iz-dogrula.ts",
+    "paket-kamera:dogrula": "tsx scripts/paket-kamera-dogrula.ts",
     "canli:sayim-fazlasi": "tsx scripts/canli-sayim-fazlasi.ts",
     "urun-analizi:dogrula": "tsx scripts/urun-analizi-dogrula.ts",
     "urun-analizi-mutasyon:kontrol": "tsx scripts/urun-analizi-mutasyon-kontrol.ts",

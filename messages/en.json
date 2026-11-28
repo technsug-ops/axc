@@ -4738,7 +4738,20 @@
     "bulunamadiKargoyaVerilmis": "",
     "bulunamadiOnayBekliyor": "",
     "bulunamadiIptal": "",
-    "rafEslesti": ""
+    "rafEslesti": "",
+    "kameraBekliyor": "",
+    "kameraKayitta": "",
+    "kameraIpucu": "",
+    "kameraBitiriliyor": "",
+    "kameraKaydedildi": "",
+    "kameraKaydedildiOtomatik": "",
+    "kameraHata": "",
+    "kameraHataBilinmeyen": "",
+    "kameraYanitsiz": "",
+    "kameraKomutYazilamadi": "",
+    "kameraDurumOkunamadi": "",
+    "kameraSure": "",
+    "kameraBoyut": ""
   },
   "Depo": {
     "baslik": "",

@@ -91,6 +91,11 @@ const ACIK_YOLLAR = [
   // sır kapısı. ⛔ BU SATIR DA EKSİKTİ (10.09.2026'da HB ile birlikte
   // ölçüldü) — dış çağrı yapan biri aynı sessiz 401'e çarpardı.
   "/api/olcum",
+  // K385 (28.11.2026) — PAKET KAMERASI. Paketleme bilgisayarındaki kayıt
+  // programı oturumsuz çağırır; kapısı kendi sırrı (`PAKET_KAMERA_SIRRI`,
+  // `lib/paket-kamera/sir.ts`), yanlış sır 404. `CRON_SECRET` DEĞİL: o sır
+  // fiyat yazan uçları da açıyor ve paketleme bilgisayarına konmaz.
+  "/api/paket-kamera",
 
   // ── PWA: TARAYICI BUNLARI ÇEREZSİZ İSTER ──────────────────────────────
   //
