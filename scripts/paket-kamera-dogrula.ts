@@ -8,6 +8,7 @@ import {
   ekranDurumu,
   komutOku,
   okutmaKarari,
+  siparisVideolari,
   type Iz,
 } from "../src/lib/paket-kamera/kayit-durumu";
 import { kameraSirriGecerli, SIR_DEGISKENI } from "../src/lib/paket-kamera/sir";
@@ -26,7 +27,7 @@ import { kameraSirriGecerli, SIR_DEGISKENI } from "../src/lib/paket-kamera/sir";
  * ============================================================================
  */
 
-const BOLUM_SAYISI = 6;
+const BOLUM_SAYISI = 7;
 const kosanBolumler: string[] = [];
 let gecen = 0;
 let kalan = 0;
@@ -182,6 +183,48 @@ const durum = (an: Date, d: object): Iz => ({ id: `d${++sira}`, action: "PAKET_V
   kontrol("şerit «kayıtta» yazısını yalnız KAYITTA durumunda yazar",
     /durum\.tur === "KAYITTA"\) \{[\s\S]{0,300}t\("kameraKayitta"/.test(serit));
   kosanBolumler.push("ekran bağı");
+}
+
+// ── 7. Sipariş sayfası: videolar ─────────────────────────────────────────────
+{
+  console.log("\n7) Sipariş sayfasındaki video satırı");
+  const v = siparisVideolari([
+    durum(sn(10), { komutId: "a", durum: "BASLADI" }),
+    durum(sn(100), { komutId: "a", durum: "KAYDEDILDI", dosya: "eski.mp4", sureSn: 90, boyutBayt: 5 }),
+    durum(sn(500), { komutId: "b", durum: "KAYDEDILDI", dosya: "yeni.mp4", sureSn: 420, boyutBayt: 9, otomatik: true }),
+  ]);
+  kontrol("her kaydedilen video ayrı, en yenisi önce",
+    v.videolar.length === 2 && v.videolar[0].dosya === "yeni.mp4" && v.videolar[1].dosya === "eski.mp4", v);
+  kontrol("7 dk ile kapanan işaretli taşınır", v.videolar[0].otomatik && !v.videolar[1].otomatik);
+  kontrol("video varken son hata yok", v.sonHata === null);
+  kontrol("yalnız «başladı» izi video SAYILMAZ",
+    siparisVideolari([durum(sn(1), { komutId: "a", durum: "BASLADI" })]).videolar.length === 0);
+  const h = siparisVideolari([
+    durum(sn(1), { komutId: "a", durum: "KAYDEDILDI", dosya: "x.mp4" }),
+    durum(sn(50), { komutId: "c", durum: "HATA", sebep: "Kameraya bağlanılamadı" }),
+  ]);
+  kontrol("EN SON deneme hatalıysa sebebi döner (video olsa da)", h.sonHata === "Kameraya bağlanılamadı", h);
+  const eskiHata = siparisVideolari([
+    durum(sn(1), { komutId: "c", durum: "HATA", sebep: "eski" }),
+    durum(sn(50), { komutId: "a", durum: "KAYDEDILDI", dosya: "x.mp4" }),
+  ]);
+  kontrol("ESKİ bir hata, sonradan kaydedilen videonun üstüne yazılmaz", eskiHata.sonHata === null, eskiHata);
+  kontrol("hiç iz yoksa video yok, hata yok",
+    (() => { const b = siparisVideolari([]); return b.videolar.length === 0 && b.sonHata === null; })());
+
+  const sayfa = kaynakOku("src/app/satislar/[id]/page.tsx").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+  kontrol("sayfa izleri DURUM eylemiyle, BU satış için okuyor",
+    /where: \{ action: DURUM_EYLEMI, targetType: "Sale", targetId: satis\.id \}/.test(sayfa));
+  /* `indexOf` −1 sessiz varsayılan üretir (anayasa): varlık ayrıca kapılanır. */
+  const satirBasi = sayfa.indexOf('etiket: t("paketVideosu")');
+  const satir = satirBasi >= 0 ? sayfa.slice(satirBasi, satirBasi + 2200) : "";
+  kontrol("satır bilgiler listesinde ve üç hâli de çiziyor (video · hata · yok)",
+    satirBasi >= 0 &&
+      /video\.videolar\.length > 0 \?/.test(satir) &&
+      /video\.sonHata !== null \?/.test(satir) &&
+      /t\("paketVideosuYok"/.test(satir));
+  kontrol("dosya adı tık-kopyala ile (İlke #4)", /<KopyalanabilirKod deger=\{v\.dosya\}/.test(satir));
+  kosanBolumler.push("sipariş sayfası");
 }
 
 console.log("");

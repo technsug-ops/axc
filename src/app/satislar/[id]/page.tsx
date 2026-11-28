@@ -41,6 +41,7 @@ import {
 import { bicimlendirici } from "@/lib/bicim";
 import { gunMetni } from "@/lib/donem";
 import { prisma } from "@/lib/prisma";
+import { DURUM_EYLEMI, siparisVideolari, VIDEO_IZI_DOGUMU } from "@/lib/paket-kamera/kayit-durumu";
 import { aktarilanSiparisMi, ilkCekimAni } from "@/lib/stok";
 import { IADE_GECERLI } from "@/lib/iade-geri-alma";
 import { KargoDurumu } from "../kargo-durumu";
@@ -401,6 +402,20 @@ export default async function SatisDetaySayfasi({
   /** AKTARILAN SİPARİŞ (K314) — onayın stok sınırıyla AYNI ölçüt. */
   const aktarilan = aktarilanSiparisMi(satis, await ilkCekimAni(prisma, satis.importKaynak));
 
+  /** K385 — paketleme videoları: kayıt programının bildirdiği dosyalar (video Bezirga'da DURMAZ, yalnız adı). */
+  const video = siparisVideolari(
+    await prisma.auditLog.findMany({
+      where: { action: DURUM_EYLEMI, targetType: "Sale", targetId: satis.id },
+      orderBy: { createdAt: "desc" },
+      take: 50,
+      select: { id: true, action: true, detail: true, createdAt: true },
+    }),
+  );
+  const videoSure = (sn: number | null) =>
+    sn === null ? "—" : t("paketVideosuSure", { dk: Math.floor(sn / 60), sn: Math.floor(sn % 60) });
+  const videoBoyut = (b: number | null) =>
+    b === null ? "—" : t("paketVideosuBoyut", { mb: bicim.sayi(b / 1048576, 1) });
+
   // `deger` ReactNode: kargo satırı bir düğme taşıyor (metin değil).
   const bilgiler: { etiket: string; deger: React.ReactNode }[] = [
     /**
@@ -514,6 +529,41 @@ export default async function SatisDetaySayfasi({
           kip="detay"
         />
       ),
+    },
+    {
+      /**
+       * PAKETLEME VİDEOSU (K385). Dosya paketleme bilgisayarında
+       * (`D:\AXCALI SİPARİŞ KAYITLARI`); burada adı ve kopyalama düğmesi.
+       * Video yoksa «yok» ile «denendi, başlamadı» ayrı yazılır; iz 28.11.2026'da
+       * açıldı — öncesi için «yok» bir hüküm değildir (iz doğum tarihi kuralı).
+       */
+      etiket: t("paketVideosu"),
+      deger:
+        video.videolar.length > 0 ? (
+          <span className="flex flex-col gap-1">
+            {video.videolar.map((v) => (
+              <span key={v.an.toISOString()} className="flex flex-wrap items-center gap-x-2">
+                {v.dosya ? <KopyalanabilirKod deger={v.dosya} etiket={t("paketVideosu")} /> : "—"}
+                <span className="text-muted-foreground text-xs">
+                  {t("paketVideosuAyrinti", {
+                    tarih: bicim.tarihSaat(v.an),
+                    sure: videoSure(v.sureSn),
+                    boyut: videoBoyut(v.boyutBayt),
+                  })}
+                  {v.otomatik ? ` · ${t("paketVideosuOtomatik")}` : ""}
+                </span>
+              </span>
+            ))}
+          </span>
+        ) : video.sonHata !== null ? (
+          <span className={DURUM_YAZISI.olumsuz}>
+            {t("paketVideosuHata", { sebep: video.sonHata || t("paketVideosuSebepYok") })}
+          </span>
+        ) : (
+          <span className="text-muted-foreground">
+            {t("paketVideosuYok", { tarih: bicim.tarih(new Date(`${VIDEO_IZI_DOGUMU}T00:00:00+03:00`)) })}
+          </span>
+        ),
     },
   ];
 

@@ -179,3 +179,48 @@ export function ekranDurumu(
   }
   return { tur: "BEKLIYOR" };
 }
+
+/**
+ * SİPARİŞİN VİDEOLARI — sipariş sayfasındaki «Paketleme videosu» satırı.
+ *
+ * Bir sipariş birden çok kez paketlenebilir (yeniden okutma); her kaydedilen
+ * video ayrı listelenir, en yenisi önce. Son kaydın HATA'sı da döner: video
+ * yoksa «yok» ile «denendi ama başlamadı» ayrı yazılır (boş ≠ temiz).
+ */
+export type SiparisVideosu = {
+  dosya: string | null;
+  an: Date;
+  sureSn: number | null;
+  boyutBayt: number | null;
+  otomatik: boolean;
+};
+
+export function siparisVideolari(durumIzleri: Iz[]): {
+  videolar: SiparisVideosu[];
+  sonHata: string | null;
+} {
+  const sirali = [...durumIzleri].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  const videolar: SiparisVideosu[] = [];
+  let sonHata: string | null = null;
+  let ilk = true;
+  for (const iz of sirali) {
+    const d = durumOku(iz.detail);
+    if (!d) continue;
+    if (d.durum === "KAYDEDILDI") {
+      videolar.push({
+        dosya: d.dosya ?? null,
+        an: iz.createdAt,
+        sureSn: d.sureSn ?? null,
+        boyutBayt: d.boyutBayt ?? null,
+        otomatik: d.otomatik === true,
+      });
+    } else if (d.durum === "HATA" && ilk) {
+      sonHata = d.sebep ?? "";
+    }
+    if (d.durum !== "BASLADI") ilk = false;
+  }
+  return { videolar, sonHata };
+}
+
+/** İz bu tarihte açıldı (K385); öncesi için «video yok» bir hüküm değildir. */
+export const VIDEO_IZI_DOGUMU = "2026-11-28";

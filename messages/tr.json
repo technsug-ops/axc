@@ -1685,7 +1685,15 @@
     "kargoyaVerildiIsaretle": "Kargoya verildi olarak işaretle",
     "karSuzgeciKargosuz": "Kargo düşülmeden hesaplananlar",
     "kargoDusulmediRozeti": "kargo düşülmedi",
-    "iptalTarihiSutunu": "İptal tarihi"
+    "iptalTarihiSutunu": "İptal tarihi",
+    "paketVideosu": "Paketleme videosu",
+    "paketVideosuAyrinti": "{tarih} · {sure} · {boyut}",
+    "paketVideosuOtomatik": "7 dakika dolunca kendiliğinden kapandı",
+    "paketVideosuSure": "{dk} dk {sn} sn",
+    "paketVideosuBoyut": "{mb} MB",
+    "paketVideosuHata": "Video yok — kayıt başlamadı: {sebep}",
+    "paketVideosuSebepYok": "kayıt programı sebep bildirmedi",
+    "paketVideosuYok": "Bu sipariş için kayıtlı video yok. (Video kaydı {tarih} tarihinde başladı; öncesindeki siparişlerde video beklenmez.)"
   },
   "Kategori": {
     "adZorunlu": "Kategori adı zorunlu",

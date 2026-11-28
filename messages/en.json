@@ -1685,7 +1685,15 @@
     "kargoyaVerildiIsaretle": "",
     "karSuzgeciKargosuz": "",
     "kargoDusulmediRozeti": "",
-    "iptalTarihiSutunu": ""
+    "iptalTarihiSutunu": "",
+    "paketVideosu": "",
+    "paketVideosuAyrinti": "",
+    "paketVideosuOtomatik": "",
+    "paketVideosuSure": "",
+    "paketVideosuBoyut": "",
+    "paketVideosuHata": "",
+    "paketVideosuSebepYok": "",
+    "paketVideosuYok": ""
   },
   "Kategori": {
     "adZorunlu": "",

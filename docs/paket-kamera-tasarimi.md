@@ -68,7 +68,7 @@ bellek/işlemci payı küçük, ilk hafta faturadan yeniden ölçülecek). Her s
 
 - **/paketle:** kargo etiketi okutulunca, kayıt programı bağlıysa kayıt başlar. Aynı etiket yeniden okutulunca biter. Kayıt sürerken başka bir sipariş okutulursa önceki video kapanır ve kaydedilir, yenisi başlar (kullanıcı onayı 28.11).
 - **Ekran:** kayıt sürerken büyük kırmızı «● Kayıtta — <sipariş no> — 01:12» sayacı. Bittiğinde yeşil «Video kaydedildi — <dosya adı> · 2 dk 10 sn · 14 MB».
-- **İz:** başlama, bitiş ve kaydedilen dosya `AuditLog`a yazılır (`PAKET_VIDEO_*`). Yeni tablo ya da migration YOK (şema merdiveni: mevcut iz yapısı taşıyor). ⚠ Siparişin sayfasında «Paketleme videosu» satırı bu teslimde YAZILMADI (sonraki adım).
+- **İz:** başlama, bitiş ve kaydedilen dosya `AuditLog`a yazılır (`PAKET_VIDEO_*`). Yeni tablo ya da migration YOK (şema merdiveni: mevcut iz yapısı taşıyor). Siparişin sayfasında «Paketleme videosu» satırı bu izden okunur (28.11): her video ayrı, en yenisi önce, dosya adı tık-kopyala; video yoksa «denendi, başlamadı: sebep» ile «yok» ayrı yazılır; iz 28.11.2026'da açıldı, öncesi için «yok» hüküm değildir.
 - **Kimlik:** program Bezirga'ya bir kullanıcı oturumuyla değil, bir cihaz sırrıyla bağlanır. Yanlış sır 404 alır; deseni mevcut çekim uçlarıyla aynı.
 - **Yetki:** ekran mevcut `stok.gor` iznini kullanır. Yeni izin açılmaz.
 - i18n: bütün yeni metin sözlükten gelir.

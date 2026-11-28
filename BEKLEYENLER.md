@@ -13,7 +13,7 @@
 
 ---
 
-## 🟡 K385 — PAKET KAMERASI: OKUTUNCA KAYIT, SİPARİŞ NUMARASIYLA VİDEO · 28.11.2026 · [YAZILDI — `gelistirme`; TÜRKİYE DENEMESİ + SIR + YAYIN BEKLİYOR]
+## 🟡 K385 — PAKET KAMERASI: OKUTUNCA KAYIT, SİPARİŞ NUMARASIYLA VİDEO · 28.11.2026 · [CANLIDA 28.11.2026 — TÜRKİYE KURULUMU + HALİL TESTİ BEKLİYOR]
 
 **Kullanıcı 28.11.2026:** _«Sipariş etiketini 1. okuttuğumda kamera kayda başlasın, 2. okuttuğumda kapansın ve sipariş
 numarasıyla bilgisayarımda gösterdiğim yere kaydetsin.»_ Kararlar: 2. okutma bitirir · unutulursa **7 dk** sonra kapanır ·
@@ -34,8 +34,14 @@ Tasarım: [docs/paket-kamera-tasarimi.md](docs/paket-kamera-tasarimi.md).
 · Bekçi `paket-kamera:dogrula` 40 ölçüt, 6 bölüm sayaçlı. Mutasyon (scratchpad harness, kopyadan geri yazım): zararsız
   YEŞİL · 13 bozma KIRMIZI. ⛔ İlk turda «boş sır» ölçütü KÖRDÜ: `NextRequest` başlık sonundaki boşluğu kırpıyor, test
   sınadığı durumu hiç kurmuyordu → ham istekle düzeltildi, kırmızı görüldü. tsc ✓ · eslint ✓ · i18n ✓ (13 anahtar).
-⛔ **AÇIK:** ③ Türkiye'de `kayit-deneme.cmd` (Bezirga'sız) · ④ `PAKET_KAMERA_SIRRI` Vercel'e + kurulumda programa · yayın ·
-⑤ Halil testi · sipariş sayfasında «Paketleme videosu» satırı YAZILMADI · telefon yolunun ilk hafta faturası ve
+**YAYIN 28.11.2026 (kullanıcı «yayınla problem yok»):** `main` 50836006 → **b1580100** (push turu yeşil; ilk tur İKİ bekçide
+durdu ve ikisi de HAKLIYDI: `paketleme:dogrula` «paketle/actions.ts iz yazmaz» → kamera eylemleri `kamera-actions.ts`e taşındı ·
+`yetki:dogrula` oturumsuz uç gerekçesiz → `API_ISTISNALARI`na gerekçeyle). `PAKET_KAMERA_SIRRI` Vercel production'a eklendi (sensitive).
+Canlı ölçüm: doğru sırla `/api/paket-kamera/komut` → `{"durum":"TAMAM",…}` · yanlış sır **404** · `/giris` 200 · `canli:yetki` ✓.
+**[YAZILDI] 28.11 akşam (kullanıcı «kalanları yap»):** sipariş sayfasında «Paketleme videosu» satırı (`siparisVideolari`, saf); bekçi
+7. bölüm (+10 ölçüt, toplam 50); mutasyon toplamı: zararsız YEŞİL · 19 bozma KIRMIZI. `gelistirme`de — yayın bekliyor.
+⛔ **AÇIK:** ③ Türkiye kurulumu (`kurulum.cmd` + sır) ve ilk gerçek paket ·
+⑤ Halil testi · telefon yolunun ilk hafta faturası ve
 `[sicak] bağlantı N/25` izlenecek.
 
 ---
