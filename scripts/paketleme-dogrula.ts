@@ -329,9 +329,14 @@ function siparis(kalemler: PaketKalemi[]): PaketSiparisi {
    * ayakta tutuyordu: `tonCal(true)` mutasyonu YEŞİL KALDI. Kontrol artık
    * teyit fonksiyonunun gövdesine daraltılıp ARGÜMANI okuyor.
    */
+  /* ⚠ PENCERE SABİT UZUNLUK DEĞİL, FONKSİYONUN SONU (29.11.2026, K385): 900 karakterlik
+     pencere, fonksiyona kargo-etiketi dalı eklenince ses çağrısını dışarıda bıraktı ve
+     kırmızı yandı — kod doğruydu, pencere eskimişti (anayasa: «pencere ölçülür; gövde
+     büyüyünce dar pencere kör kalır»). Blok, bir sonraki eylemin tanımında biter. */
   const teyitBasi = yorumsuz.indexOf("const urunTeyitEt");
-  const teyitBloku = teyitBasi < 0 ? "" : yorumsuz.slice(teyitBasi, teyitBasi + 900);
-  kontrol("teyit fonksiyonu bulundu", teyitBasi >= 0);
+  const teyitSonu = teyitBasi < 0 ? -1 : yorumsuz.indexOf("const paketlendi = ", teyitBasi);
+  const teyitBloku = teyitBasi < 0 || teyitSonu < 0 ? "" : yorumsuz.slice(teyitBasi, teyitSonu);
+  kontrol("teyit fonksiyonu bulundu", teyitBasi >= 0 && teyitSonu > teyitBasi);
   const sesCagrisi = teyitBloku.match(/tonCal\(([^)]*)\)/);
   kontrol("sesli onay teyit anında çağrılıyor", sesCagrisi !== null);
   kontrol(

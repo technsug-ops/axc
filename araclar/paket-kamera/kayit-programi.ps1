@@ -142,7 +142,20 @@ function KayitBitir([bool]$otomatik) {
   $script:Kayit = $null
   $sure = [math]::Round(((Get-Date) - $k.basladi).TotalSeconds)
   if (Test-Path -LiteralPath $k.parca) {
-    Move-Item -LiteralPath $k.parca -Destination $k.hedef
+    # Kayit sirasinda PARCALI MP4 yaziliyor (elektrik kesilse de izlenebilsin diye). Hikvision
+    # VSPlayer o bicimi acmiyor («Invalid», 29.11.2026). Bitince NORMAL MP4'e cevrilir: goruntu
+    # yeniden islenmez (-c copy), ~1 sn. Cevirme basarisizsa parcali dosya oldugu gibi kalir —
+    # video hicbir durumda kaybolmaz.
+    & $ffmpeg -hide_banner -loglevel error -y -i $k.parca -c copy -movflags +faststart -f mp4 $k.hedef
+    $cevrildi = ($LASTEXITCODE -eq 0) -and (Test-Path -LiteralPath $k.hedef) -and
+      ((Get-Item -LiteralPath $k.hedef).Length -ge 0.5 * (Get-Item -LiteralPath $k.parca).Length)
+    if ($cevrildi) {
+      Remove-Item -LiteralPath $k.parca
+    } else {
+      Yaz "Normal MP4'e cevrilemedi; parcali dosya oldugu gibi birakildi." "Yellow"
+      if (Test-Path -LiteralPath $k.hedef) { Remove-Item -LiteralPath $k.hedef }
+      Move-Item -LiteralPath $k.parca -Destination $k.hedef
+    }
     $boyut = (Get-Item -LiteralPath $k.hedef).Length
     $dosya = Split-Path -Leaf $k.hedef
     Yaz ("✓ Video kaydedildi: {0}  ({1} sn, {2} MB){3}" -f $dosya, $sure, [math]::Round($boyut / 1MB, 1), $(if ($otomatik) { "  [7 dk doldu]" } else { "" })) "Green"

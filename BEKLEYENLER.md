@@ -40,6 +40,14 @@ durdu ve ikisi de HAKLIYDI: `paketleme:dogrula` «paketle/actions.ts iz yazmaz»
 Canlı ölçüm: doğru sırla `/api/paket-kamera/komut` → `{"durum":"TAMAM",…}` · yanlış sır **404** · `/giris` 200 · `canli:yetki` ✓.
 **[YAZILDI] 28.11 akşam (kullanıcı «kalanları yap»):** sipariş sayfasında «Paketleme videosu» satırı (`siparisVideolari`, saf); bekçi
 7. bölüm (+10 ölçüt, toplam 50); mutasyon toplamı: zararsız YEŞİL · 19 bozma KIRMIZI. `gelistirme`de — yayın bekliyor.
+**[YAZILDI] 29.11 — kullanıcı geri bildirimi (Türkiye denemesi):** ① _«kaydı bitirmek için etiket kutusuna dönüp kodu silip
+yeniden okutmak çok vakit alıyor»_ → «Paketlendi» kaydı da bitirir (`kameraBitir`: açık kayıt yoksa HİÇBİR ŞEY yazmaz — Paketlendi
+asla kayıt başlatmaz) · ürün kutusunda okutulan kargo etiketi kaydı bitirir · bitince etiket kutusu boşalır, imleç oraya döner.
+② _«asıl paketleme videosu açılmıyor»_ (Hikvision VSPlayer «Invalid», deneme videosu açılıyordu): sebep kayıt sırasındaki PARÇALI
+MP4. Kayıt bitince `-c copy -movflags +faststart` ile normal MP4'e çevriliyor (yerelde sınandı: `moof` 1→0, süre/ses yerinde);
+çevirme düşerse parçalı dosya kalır, video kaybolmaz. Eski videolar için `eski-videolari-duzelt.cmd` (orijinale dokunmaz, yanına
+`_duzeltilmis` yazar). Ölçüm: gerçek kayıt **~9 MB/dk** (63 sn = 9,4 MB; 10 sn denemeden çıkan 6,5 MB tahmini AŞILDI).
+Bekçi 8. bölüm (+7, toplam 57); mutasyon: zararsız YEŞİL · 24 bozma KIRMIZI.
 ⛔ **AÇIK:** ③ Türkiye kurulumu (`kurulum.cmd` + sır) ve ilk gerçek paket ·
 ⑤ Halil testi · telefon yolunun ilk hafta faturası ve
 `[sicak] bağlantı N/25` izlenecek.

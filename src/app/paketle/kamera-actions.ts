@@ -31,6 +31,23 @@ export type KameraOkutmaSonucu =
 /** Sipariş etiketi okutuldu: kayıt açıksa BİTİR, değilse BAŞLAT komutu yazılır. */
 export async function kameraOkutma(saleId: string): Promise<KameraOkutmaSonucu> {
   await yetkiIste("stok.gor");
+  return komutYaz(saleId, false);
+}
+
+/**
+ * YALNIZ BİTİR (kullanıcı isteği 29.11.2026: «kaydı bitirmek için etiket kutusuna dönüp
+ * kodu silip yeniden okutmak çok vakit alıyor»). «Paketlendi» düğmesi ve ürün kutusunda
+ * okutulan kargo etiketi bunu çağırır. ⛔ Açık kayıt yoksa HİÇBİR ŞEY yazmaz — Paketlendi
+ * asla kayıt BAŞLATMAZ.
+ */
+export async function kameraBitir(saleId: string): Promise<KameraOkutmaSonucu | { yok: true }> {
+  await yetkiIste("stok.gor");
+  return komutYaz(saleId, true);
+}
+
+async function komutYaz(saleId: string, yalnizBitir: true): Promise<KameraOkutmaSonucu | { yok: true }>;
+async function komutYaz(saleId: string, yalnizBitir: false): Promise<KameraOkutmaSonucu>;
+async function komutYaz(saleId: string, yalnizBitir: boolean): Promise<KameraOkutmaSonucu | { yok: true }> {
   try {
     const satis = await prisma.sale.findUnique({
       where: { id: saleId },
@@ -53,6 +70,7 @@ export async function kameraOkutma(saleId: string): Promise<KameraOkutmaSonucu> 
       }),
     ]);
     const karar = okutmaKarari(komutIzleri, durumIzleri, new Date());
+    if (yalnizBitir && karar.komut !== "BITIR") return { yok: true };
     const siparisKodu = satis.code ?? satis.shipmentCode ?? satis.id;
     const id = await izYaz({
       action: KOMUT_EYLEMI,

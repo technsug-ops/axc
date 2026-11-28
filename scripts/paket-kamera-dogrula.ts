@@ -27,7 +27,7 @@ import { kameraSirriGecerli, SIR_DEGISKENI } from "../src/lib/paket-kamera/sir";
  * ============================================================================
  */
 
-const BOLUM_SAYISI = 7;
+const BOLUM_SAYISI = 8;
 const kosanBolumler: string[] = [];
 let gecen = 0;
 let kalan = 0;
@@ -225,6 +225,39 @@ const durum = (an: Date, d: object): Iz => ({ id: `d${++sira}`, action: "PAKET_V
       /t\("paketVideosuYok"/.test(satir));
   kontrol("dosya adı tık-kopyala ile (İlke #4)", /<KopyalanabilirKod deger=\{v\.dosya\}/.test(satir));
   kosanBolumler.push("sipariş sayfası");
+}
+
+// ── 8. Kaydı bitirmenin kısa yolları (kullanıcı isteği 29.11.2026) ───────────
+{
+  console.log("\n8) Paketlendi ve ürün kutusundaki etiket kaydı bitirir");
+  const eylem = kaynakOku("src/app/paketle/kamera-actions.ts").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+  const kapi = eylem.indexOf('if (yalnizBitir && karar.komut !== "BITIR") return { yok: true };');
+  const yazim = eylem.indexOf("await izYaz({");
+  kontrol("yalnız-bitir yolunda açık kayıt yoksa hiçbir şey YAZILMAZ (kapı yazımdan önce)",
+    kapi >= 0 && yazim >= 0 && kapi < yazim, { kapi, yazim });
+  kontrol("kameraBitir yalnız-bitir kipini çağırır", /export async function kameraBitir[\s\S]{0,200}return komutYaz\(saleId, true\);/.test(eylem));
+
+  const ekran = kaynakOku("src/app/paketle/paketleyici.tsx").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+  const yardimciBas = ekran.indexOf("const kaydiBitirVeSiradakine");
+  const yardimci = yardimciBas >= 0 ? ekran.slice(yardimciBas, ekran.indexOf("};", yardimciBas)) : "";
+  kontrol("bitirme yardımcısı kameraBitir'i çağırır — kameraOkutma'yı DEĞİL (Paketlendi asla kayıt başlatmaz)",
+    /await kameraBitir\(s\.saleId\)/.test(yardimci) && !/kameraOkutma/.test(yardimci));
+  kontrol("bitirince etiket kutusu boşalır ve imleç oraya döner",
+    /setKargoKodu\(""\);\s*kargoOdagi\.current\?\.focus\(\);/.test(yardimci));
+
+  const paket = ekran.slice(ekran.indexOf("const paketlendi = "), ekran.indexOf("const geriAl"));
+  kontrol("Paketlendi başarılıysa kaydı bitirir",
+    /if \("ok" in cevap\) \{[\s\S]{0,200}await kaydiBitirVeSiradakine\(siparis\);/.test(paket));
+
+  const teyit = ekran.slice(ekran.indexOf("const urunTeyitEt"), ekran.indexOf("const paketlendi = "));
+  const etiketDali = teyit.indexOf("if (aranacak === siparis.gonderiKodu || aranacak === siparis.siparisKodu) {");
+  const urunArama = teyit.indexOf("kalemBul(");
+  kontrol("ürün kutusunda okutulan kargo etiketi ürün aranmadan ÖNCE yakalanır",
+    etiketDali >= 0 && urunArama >= 0 && etiketDali < urunArama, { etiketDali, urunArama });
+  const dal = etiketDali >= 0 ? teyit.slice(etiketDali, urunArama) : "";
+  kontrol("etiket dalı kaydı bitirir ve ürün sayımına düşmeden DÖNER",
+    /await kaydiBitirVeSiradakine\(bu\);[\s\S]*?return;\s*\}/.test(dal));
+  kosanBolumler.push("kısa yollar");
 }
 
 console.log("");

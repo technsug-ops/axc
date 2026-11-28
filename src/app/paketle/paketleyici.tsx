@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { MapPin, PackageCheck, RotateCcw } from "lucide-react";
 
 import { paketlemeIcinAra, type PaketAramasi } from "@/app/paketle/actions";
-import { kameraOkutma } from "@/app/paketle/kamera-actions";
+import { kameraBitir, kameraOkutma } from "@/app/paketle/kamera-actions";
 import { KameraSeridi, type KameraIstegi } from "@/app/paketle/kamera-seridi";
 import {
   paketlemeyiGeriAl,
@@ -164,10 +164,39 @@ export function Paketleyici({
     });
   };
 
+  /**
+   * K385 — KAYDI BİTİR (kullanıcı isteği 29.11.2026: «kaydı bitirmek için etiket kutusuna
+   * dönüp kodu silip yeniden okutmak çok vakit alıyor»). Paketlendi düğmesi ve ürün
+   * kutusunda okutulan kargo etiketi çağırır. Açık kayıt yoksa sunucu hiçbir şey yazmaz.
+   * Ardından etiket kutusu boşalır ve imleç oraya döner: sıradaki paket silmeden okutulur.
+   */
+  const kaydiBitirVeSiradakine = async (s: PaketSiparisi) => {
+    const k = await kameraBitir(s.saleId);
+    if ("ok" in k) {
+      setKamera({ tur: "KOMUT", baslaKomutId: k.baslaKomutId, komut: k.komut, siparisKodu: s.siparisKodu ?? s.gonderiKodu });
+    } else if ("hata" in k) {
+      setKamera({ tur: "YAZILAMADI" });
+    }
+    setKargoKodu("");
+    kargoOdagi.current?.focus();
+  };
+
   /** ── 2. OKUTMA: raftan alınan ürün. Sunucuya GİTMEZ — kalemler elde. */
   const urunTeyitEt = (okunan?: string) => {
     const aranacak = (okunan ?? urunKodu).trim();
     if (!aranacak || !siparis) return;
+
+    /* K385 — ürün kutusunda BU siparişin kargo etiketi okutuldu: ürün değil, «bitti» demek.
+       Yanlış ürün sayılmaz; kayıt biter, imleç sıradaki paket için etiket kutusuna döner. */
+    if (aranacak === siparis.gonderiKodu || aranacak === siparis.siparisKodu) {
+      setUrunKodu("");
+      setOkunmayanKod(null);
+      const bu = siparis;
+      basla(async () => {
+        await kaydiBitirVeSiradakine(bu);
+      });
+      return;
+    }
 
     const bulunan = kalemBul(siparis.kalemler, aranacak);
 
@@ -247,7 +276,11 @@ export function Paketleyici({
         siparis.gonderiKodu ?? siparis.siparisKodu ?? "",
         siparis.bulunanAlan,
       );
-      if ("ok" in cevap) setSiparis({ ...siparis, hazirlaniyor: true });
+      if ("ok" in cevap) {
+        setSiparis({ ...siparis, hazirlaniyor: true });
+        /* K385 — Paketlendi kaydı da bitirir (açık kayıt yoksa hiçbir şey yazılmaz). */
+        await kaydiBitirVeSiradakine(siparis);
+      }
     });
   };
 
@@ -521,6 +554,11 @@ export function Paketleyici({
               nasıl basılabileceği YAZILI. Sebepsiz gri bir düğme, kullanıcıyı
               "bozuk mu" diye düşündürür.
             */}
+            {/* K385 — kayıt açıkken nasıl biteceği düğmenin yanında yazar. */}
+            {kamera?.tur === "KOMUT" && kamera.komut === "BASLA" && !siparis.hazirlaniyor ? (
+              <span className="text-xs font-medium">{t("kameraPaketlendiIpucu")}</span>
+            ) : null}
+
             {!paketlenebilirMi(siparis) && !siparis.hazirlaniyor ? (
               <span className="text-muted-foreground text-xs">
                 {t("paketlendiKilitli")}
