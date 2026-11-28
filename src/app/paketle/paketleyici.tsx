@@ -4,7 +4,8 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { MapPin, PackageCheck, RotateCcw } from "lucide-react";
 
-import { kameraOkutma, paketlemeIcinAra, type PaketAramasi } from "@/app/paketle/actions";
+import { paketlemeIcinAra, type PaketAramasi } from "@/app/paketle/actions";
+import { kameraOkutma } from "@/app/paketle/kamera-actions";
 import { KameraSeridi, type KameraIstegi } from "@/app/paketle/kamera-seridi";
 import {
   paketlemeyiGeriAl,

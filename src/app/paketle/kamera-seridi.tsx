@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 
-import { kameraDurumu } from "@/app/paketle/actions";
+import { kameraDurumu } from "@/app/paketle/kamera-actions";
 import type { EkranDurumu } from "@/lib/paket-kamera/kayit-durumu";
 import { useBicim } from "@/lib/bicim-istemci";
 import { DURUM_KUTUSU } from "@/lib/renkler";

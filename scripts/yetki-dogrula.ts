@@ -341,6 +341,14 @@ console.log("\n2b) KORUMASIZ API UCU BEKÇİSİ");
  */
 const API_ISTISNALARI = new Map<string, string>([
   [
+    "src/app/api/paket-kamera/komut/route.ts",
+    "K385 (28.11.2026): paketleme bilgisayarındaki kayıt programı çağırır, tarayıcı oturumu taşıyamaz. Kendi sır kapısı var: `PAKET_KAMERA_SIRRI` (CRON_SECRET DEĞİL — o sır fiyat yazan uçları da açıyor), yanlış/boş sır 404, kapı her veri işinden önce. SALT OKUMA: yalnız komut izlerini okur, hiçbir şey yazmaz. Kapıyı `paket-kamera:dogrula` 4.–5. bölüm + mutasyon sınıyor.",
+  ],
+  [
+    "src/app/api/paket-kamera/durum/route.ts",
+    "K385 (28.11.2026): paketleme bilgisayarındaki kayıt programı çağırır, tarayıcı oturumu taşıyamaz. Kendi sır kapısı var: `PAKET_KAMERA_SIRRI` (CRON_SECRET DEĞİL — o sır fiyat yazan uçları da açıyor), yanlış/boş sır 404, kapı her veri işinden önce. Yalnız PAKET_VIDEO_DURUM izi yazar ve yalnız var olan bir BAŞLAT komutuna bağlı olarak. Kapıyı `paket-kamera:dogrula` 4.–5. bölüm + mutasyon sınıyor.",
+  ],
+  [
     "src/app/api/kullanim/route.ts",
     "K334 kullanım izi: HER rolün kullanımı ölçülür, bu yüzden bir izne bağlanmaz — ama oturum ŞART: girişsiz istek kapıda 401 (proxy), uç da oturum yoksa hiçbir şey yazmaz. Yalnız oturumun KENDİ firması ve kullanıcısı adına yazar (tarayıcının söylediği kimlik yok sayılır), hiçbir şey OKUMAZ/döndürmez (hep 204). Kapı ve kimlik kaynağı kullanim:dogrula'da mutasyonla sınandı.",
   ],
