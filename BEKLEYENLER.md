@@ -13,7 +13,7 @@
 
 ---
 
-## 🟡 K385 — PAKET KAMERASI: OKUTUNCA KAYIT, SİPARİŞ NUMARASIYLA VİDEO · 28.11.2026 · [CANLIDA 28.11.2026 — TÜRKİYE KURULUMU + HALİL TESTİ BEKLİYOR]
+## 🟡 K385 — PAKET KAMERASI: OKUTUNCA KAYIT, SİPARİŞ NUMARASIYLA VİDEO · 28.11.2026 · [CANLIDA — HALİL TESTİ KISMEN GEÇTİ 29.11; KALAN ADIMLAR BEKLİYOR]
 
 **Kullanıcı 28.11.2026:** _«Sipariş etiketini 1. okuttuğumda kamera kayda başlasın, 2. okuttuğumda kapansın ve sipariş
 numarasıyla bilgisayarımda gösterdiğim yere kaydetsin.»_ Kararlar: 2. okutma bitirir · unutulursa **7 dk** sonra kapanır ·
@@ -70,6 +70,11 @@ okutmadan sonra imleç ürün kutusuna İNMEDİ — iki sebep: kutu henüz çizi
 işe yaramadı: kod kutuda kalıyordu, okuyucu ikinci okutmayı ARKASINA ekledi. Çare: odak hedefe yazılır (`odakHedefi`), kutular
 açılınca verilir; bulununca üst kutu boşalır. Bekçi 69; mutasyon zararsız YEŞİL · 35 bozma KIRMIZI. ⚠ Odak davranışı tarayıcıda
 ÖLÇÜLMEDİ (tarayıcı otomasyonu yok) — doğrulama Türkiye cihazında.
+**YAYIN 29.11 (kullanıcı «yayına al»):** `main` → **cb27890e**, Vercel READY, kamera ucu TAMAM, `canli:yetki` ✓.
+**[KOŞTU] Halil testi — KISMİ (29.11, Türkiye, gerçek cihaz, canlı adres):** kullanıcı _«süper çalışıyor»_ — üç okutma akışı
+fareye dokunmadan: imleç iniyor, 2. okutma kaydı başlatıyor, 3. okutma paketlendi + kaydı bitiriyor, imleç yukarı dönüyor.
+⛔ Henüz DENENMEDİ: video VSPlayer'da açılıyor mu (normal MP4 düzeltmesi) · sipariş sayfası «Paketleme videosu» satırı · telefondan
+okutma · 7 dk otomatik kapanma · eksik ürünle 3. okutma uyarısı · mimar onayı. Bir hafta sonra: `[sicak] bağlantı N/25` + fatura.
 ⛔ **AÇIK:** ③ Türkiye kurulumu (`kurulum.cmd` + sır) ve ilk gerçek paket ·
 ⑤ Halil testi · telefon yolunun ilk hafta faturası ve
 `[sicak] bağlantı N/25` izlenecek.
