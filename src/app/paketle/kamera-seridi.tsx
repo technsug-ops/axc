@@ -23,14 +23,21 @@ import { DURUM_KUTUSU } from "@/lib/renkler";
 const SORMA_ARALIGI_MS = 1500;
 
 export type KameraIstegi =
-  | { tur: "KOMUT"; baslaKomutId: string; komut: "BASLA" | "BITIR"; siparisKodu: string | null }
+  | { tur: "KOMUT"; saleId: string; baslaKomutId: string; komut: "BASLA" | "BITIR"; siparisKodu: string | null }
   | { tur: "YAZILAMADI" };
 
 function bittiMi(d: EkranDurumu | null): boolean {
   return d?.tur === "KAYDEDILDI" || d?.tur === "HATA" || d?.tur === "YANITSIZ";
 }
 
-export function KameraSeridi({ istek }: { istek: KameraIstegi }) {
+export function KameraSeridi({
+  istek,
+  onBasarisiz,
+}: {
+  istek: KameraIstegi;
+  /** Başlatma tutmadıysa (HATA/YANITSIZ) ebeveyne söylenir: sonraki etiket okutması yeniden BAŞLATIR. */
+  onBasarisiz?: (baslaKomutId: string) => void;
+}) {
   const t = useTranslations("Paketle");
   const bicim = useBicim();
   const [durum, setDurum] = useState<EkranDurumu | null>(null);
@@ -49,6 +56,7 @@ export function KameraSeridi({ istek }: { istek: KameraIstegi }) {
       if ("ok" in cevap) {
         setOkunamadi(false);
         setDurum(cevap.durum);
+        if (cevap.durum.tur === "HATA" || cevap.durum.tur === "YANITSIZ") onBasarisiz?.(komutId);
         if (bittiMi(cevap.durum)) return;
       } else {
         setOkunamadi(true);
@@ -61,7 +69,7 @@ export function KameraSeridi({ istek }: { istek: KameraIstegi }) {
       bitti = true;
       if (zamanlayici) clearTimeout(zamanlayici);
     };
-  }, [komutId]);
+  }, [komutId, onBasarisiz]);
 
   /* Kayıt sayacı saniyede bir ilerler — yalnız kayıttayken. */
   useEffect(() => {

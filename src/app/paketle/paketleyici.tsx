@@ -135,37 +135,10 @@ export function Paketleyici({
   const [bekliyor, basla] = useTransition();
   /** K385 — paket kamerası: son okutmanın kayıt komutu (BAŞLAT/BİTİR). */
   const [kamera, setKamera] = useState<KameraIstegi | null>(null);
+  /** K385 — başlatılamayan kaydın komutu (HATA/YANITSIZ): sonraki etiket yeniden BAŞLATIR. */
+  const [basarisizKomut, setBasarisizKomut] = useState<string | null>(null);
 
   const adim = siradakiAdim({ siparis, sonOkumaEslestiMi });
-
-  /** ── 1. OKUTMA: kargo/sipariş kodu ─────────────────────────────────── */
-  const siparisAra = (okunan?: string) => {
-    const aranacak = (okunan ?? kargoKodu).trim();
-    if (!aranacak) return;
-    basla(async () => {
-      const cevap = await paketlemeIcinAra(aranacak);
-      setSiparis(cevap.durum === "BULUNDU" ? cevap.siparis : null);
-      setBulunamadi(cevap.durum === "BULUNDU" ? null : cevap);
-      /* 15.10.2026: sipariş ETİKETİ okutulunca da sinyal — bulundu yeşil, bulunamadı kırmızı. */
-      tonCal(cevap.durum === "BULUNDU");
-      setSonOkuma(null);
-      setSonTeyitDetay(null);
-      setOkunmayanKod(null);
-      setUrunKodu("");
-      setEtiketUyarisi(false);
-      if (cevap.durum === "BULUNDU") urunOdagi.current?.focus();
-      /* K385 — sipariş bulunduysa kamera komutu: kayıt açıksa BİTİR, değilse BAŞLAT.
-         Karar sunucuda (`lib/paket-kamera/kayit-durumu.ts`). */
-      if (cevap.durum === "BULUNDU") {
-        const k = await kameraOkutma(cevap.siparis.saleId);
-        setKamera(
-          "ok" in k
-            ? { tur: "KOMUT", baslaKomutId: k.baslaKomutId, komut: k.komut, siparisKodu: cevap.siparis.siparisKodu ?? cevap.siparis.gonderiKodu }
-            : { tur: "YAZILAMADI" },
-        );
-      }
-    });
-  };
 
   /**
    * K385 — KAYDI BİTİR (kullanıcı isteği 29.11.2026: «kaydı bitirmek için etiket kutusuna
@@ -176,7 +149,7 @@ export function Paketleyici({
   const kaydiBitirVeSiradakine = async (s: PaketSiparisi) => {
     const k = await kameraBitir(s.saleId);
     if ("ok" in k) {
-      setKamera({ tur: "KOMUT", baslaKomutId: k.baslaKomutId, komut: k.komut, siparisKodu: s.siparisKodu ?? s.gonderiKodu });
+      setKamera({ tur: "KOMUT", saleId: s.saleId, baslaKomutId: k.baslaKomutId, komut: k.komut, siparisKodu: s.siparisKodu ?? s.gonderiKodu });
     } else if ("hata" in k) {
       setKamera({ tur: "YAZILAMADI" });
     }
@@ -200,20 +173,41 @@ export function Paketleyici({
     });
   };
 
-  /** ── 2. OKUTMA: raftan alınan ürün. Sunucuya GİTMEZ — kalemler elde. */
-  const urunTeyitEt = (okunan?: string) => {
-    const aranacak = (okunan ?? urunKodu).trim();
-    if (!aranacak || !siparis) return;
-
-    /* K385 — ürün kutusunda BU siparişin kargo etiketi okutuldu: ürün değil, «bitti» demek.
-       Yanlış ürün sayılmaz; kayıt biter, imleç sıradaki paket için etiket kutusuna döner. */
-    /* Kullanıcı tarifi 29.11.2026: «kargo etiketini bir kere daha okutuyorum ve kayıt bitiyor, aynı
-       zamanda sipariş paketlendi olarak işaretleniyor otomatik». Etiket = Paketlendi düğmesi.
-       ⛔ Ürünler eksikse paketlendi SAYILMAZ ve kayıt BİTMEZ — düğmenin kuralıyla aynı (sesli uyarı). */
-    if (aranacak === siparis.gonderiKodu || aranacak === siparis.siparisKodu) {
-      setUrunKodu("");
-      setOkunmayanKod(null);
-      setRafNotu(null);
+  /**
+   * K385 — AÇIK SİPARİŞİN KARGO ETİKETİ YENİDEN OKUTULDU (kullanıcı akışı 29.11.2026):
+   *   1. okutma (siparisAra): bilgi gelir, kayıt YOK — çalışan ürünü raftan getirir
+   *   2. okutma (burası, kayıt açık değil): kayıt BAŞLAR
+   *   ürün okutulur, paketlenir (videoda)
+   *   3. okutma (burası, kayıt açık): ürünler tamamsa «paketlendi» + kayıt biter
+   * ⛔ Ürünler eksikse paketlendi SAYILMAZ ve kayıt BİTMEZ — düğmenin kuralıyla aynı (sesli uyarı).
+   * Başlatma tutmadıysa (program yanıtsız/hata) sonraki okutma yeniden BAŞLATIR.
+   */
+  const etiketOkundu = () => {
+    if (!siparis) return;
+    setUrunKodu("");
+    setOkunmayanKod(null);
+    setRafNotu(null);
+    const kayitAcik =
+      kamera?.tur === "KOMUT" &&
+      kamera.komut === "BASLA" &&
+      kamera.saleId === siparis.saleId &&
+      kamera.baslaKomutId !== basarisizKomut;
+    if (!kayitAcik) {
+      setEtiketUyarisi(false);
+      tonCal(true);
+      const bu = siparis;
+      basla(async () => {
+        const k = await kameraOkutma(bu.saleId);
+        setKamera(
+          "ok" in k
+            ? { tur: "KOMUT", saleId: bu.saleId, baslaKomutId: k.baslaKomutId, komut: k.komut, siparisKodu: bu.siparisKodu ?? bu.gonderiKodu }
+            : { tur: "YAZILAMADI" },
+        );
+      });
+      urunOdagi.current?.focus();
+      return;
+    }
+    {
       if (!siparis.hazirlaniyor && !paketlenebilirMi(siparis)) {
         setEtiketUyarisi(true);
         tonCal(false);
@@ -229,6 +223,47 @@ export function Paketleyici({
       } else {
         paketlendi();
       }
+      return;
+    }
+  };
+
+  /** ── 1. OKUTMA: kargo/sipariş kodu ─────────────────────────────────── */
+  const siparisAra = (okunan?: string) => {
+    const aranacak = (okunan ?? kargoKodu).trim();
+    if (!aranacak) return;
+    /* K385 — açık siparişin etiketi ÜST kutuda yeniden okutulduysa da aynı «etiket» adımıdır
+       (kayıt başlat / paketlendi+bitir); siparişi baştan aramaz, okutulan ürünleri silmez. */
+    if (siparis && (aranacak === siparis.gonderiKodu || aranacak === siparis.siparisKodu)) {
+      etiketOkundu();
+      return;
+    }
+    basla(async () => {
+      const cevap = await paketlemeIcinAra(aranacak);
+      setSiparis(cevap.durum === "BULUNDU" ? cevap.siparis : null);
+      setBulunamadi(cevap.durum === "BULUNDU" ? null : cevap);
+      /* 15.10.2026: sipariş ETİKETİ okutulunca da sinyal — bulundu yeşil, bulunamadı kırmızı. */
+      tonCal(cevap.durum === "BULUNDU");
+      setSonOkuma(null);
+      setSonTeyitDetay(null);
+      setOkunmayanKod(null);
+      setUrunKodu("");
+      setEtiketUyarisi(false);
+      if (cevap.durum === "BULUNDU") urunOdagi.current?.focus();
+      /* K385 — kullanıcı akışı 29.11.2026: 1. okutma YALNIZ bilgi getirir, kayıt BAŞLAMAZ
+         (çalışan ürünü raftan getirir). Kayıt etiketin 2. okutmasında başlar (`etiketOkundu`). */
+      setKamera(null);
+      setBasarisizKomut(null);
+    });
+  };
+
+  /** ── 2. OKUTMA: raftan alınan ürün. Sunucuya GİTMEZ — kalemler elde. */
+  const urunTeyitEt = (okunan?: string) => {
+    const aranacak = (okunan ?? urunKodu).trim();
+    if (!aranacak || !siparis) return;
+
+    /* K385 — ürün kutusunda BU siparişin kargo etiketi: ürün değil, etiket adımı (başlat / bitir). */
+    if (aranacak === siparis.gonderiKodu || aranacak === siparis.siparisKodu) {
+      etiketOkundu();
       return;
     }
     setEtiketUyarisi(false);
@@ -353,7 +388,11 @@ export function Paketleyici({
           <KameraSeridi
             key={kamera.tur === "KOMUT" ? `${kamera.baslaKomutId}-${kamera.komut}` : "yazilamadi"}
             istek={kamera}
+            onBasarisiz={setBasarisizKomut}
           />
+        ) : siparis ? (
+          /* K385 — 1. okutmadan sonra: kaydın nasıl başlayacağı yazar (kayıt henüz yok). */
+          <p className={`rounded-md p-3 text-sm font-medium ${DURUM_KUTUSU.bilgi}`}>{t("kameraBaslatIpucu")}</p>
         ) : null}
 
         {/*

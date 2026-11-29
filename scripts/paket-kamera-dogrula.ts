@@ -172,12 +172,22 @@ const durum = (an: Date, d: object): Iz => ({ id: `d${++sira}`, action: "PAKET_V
 {
   console.log("\n6) /paketle bağı");
   const ekran = kaynakOku("src/app/paketle/paketleyici.tsx").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
-  const ara = ekran.slice(ekran.indexOf("const siparisAra"), ekran.indexOf("const urunTeyitEt"));
-  kontrol("sipariş aramasında, YALNIZ bulunduysa kamera komutu gider",
-    /if \(cevap\.durum === "BULUNDU"\) \{\s*const k = await kameraOkutma\(cevap\.siparis\.saleId\);/.test(ara));
+  /* Kullanıcı akışı 29.11.2026: 1. okutma YALNIZ bilgi · 2. okutma kaydı BAŞLATIR · 3. okutma bitirir. */
+  const araBas = ekran.indexOf("const siparisAra");
+  const ara = araBas >= 0 ? ekran.slice(araBas, ekran.indexOf("const urunTeyitEt", araBas)) : "";
+  kontrol("1. okutma (sipariş araması) kayıt BAŞLATMAZ", ara.length > 0 && !/kameraOkutma\(/.test(ara));
+  kontrol("açık siparişin etiketi üst kutuda okutulursa da etiket adımına gider (arama yapmadan)",
+    /if \(siparis && \(aranacak === siparis\.gonderiKodu \|\| aranacak === siparis\.siparisKodu\)\) \{\s*etiketOkundu\(\);\s*return;\s*\}/.test(ara));
+  const etBas = ekran.indexOf("const etiketOkundu");
+  const et = etBas >= 0 ? ekran.slice(etBas, ekran.indexOf("const siparisAra", etBas)) : "";
+  kontrol("2. okutma (kayıt açık değilken) kaydı BAŞLATIR",
+    /if \(!kayitAcik\) \{[\s\S]{0,300}const k = await kameraOkutma\(bu\.saleId\);/.test(et));
   kontrol("komut yazılamazsa ekran YAZILAMADI'ya düşer (sessiz geçmez)",
-    /setKamera\(\s*"ok" in k[\s\S]*?: \{ tur: "YAZILAMADI" \}/.test(ara));
-  kontrol("şerit çiziliyor", /\{kamera \? \(\s*<KameraSeridi\s+key=\{[^\n]+\}\s+istek=\{kamera\}\s*\/>\s*\) : null\}/.test(ekran));
+    /setKamera\(\s*"ok" in k[\s\S]*?: \{ tur: "YAZILAMADI" \}/.test(et));
+  kontrol("başlatılamayan kayıt «açık» sayılmaz (sonraki okutma yeniden başlatır)",
+    /kamera\.baslaKomutId !== basarisizKomut/.test(et) && /onBasarisiz=\{setBasarisizKomut\}/.test(ekran));
+  kontrol("şerit çiziliyor", /\{kamera \? \(\s*<KameraSeridi\s+key=\{[^\n]+\}\s+istek=\{kamera\}\s+onBasarisiz=\{setBasarisizKomut\}\s*\/>/.test(ekran));
+  kontrol("1. okutmadan sonra kaydın nasıl başlayacağı yazar", /\) : siparis \? \([\s\S]{0,300}t\("kameraBaslatIpucu"\)/.test(ekran));
   const serit = kaynakOku("src/app/paketle/kamera-seridi.tsx").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
   kontrol("şerit YANITSIZ'ı kırmızı yazar", /\} else \{\s*renk = DURUM_KUTUSU\.olumsuz;\s*yazi = t\("kameraYanitsiz"\);/.test(serit));
   kontrol("şerit «kayıtta» yazısını yalnız KAYITTA durumunda yazar",
@@ -254,9 +264,15 @@ const durum = (an: Date, d: object): Iz => ({ id: `d${++sira}`, action: "PAKET_V
   const urunArama = teyit.indexOf("kalemBul(");
   kontrol("ürün kutusunda okutulan kargo etiketi ürün aranmadan ÖNCE yakalanır",
     etiketDali >= 0 && urunArama >= 0 && etiketDali < urunArama, { etiketDali, urunArama });
-  const dal = etiketDali >= 0 ? teyit.slice(etiketDali, urunArama) : "";
-  kontrol("etiket dalı kaydı bitirir ve ürün sayımına düşmeden DÖNER",
-    /await kaydiBitirVeSiradakine\(bu\);[\s\S]*?return;\s*\}/.test(dal));
+  const urunDali = etiketDali >= 0 ? teyit.slice(etiketDali, urunArama) : "";
+  kontrol("ürün kutusundaki etiket, etiket adımına gider ve ürün sayımına düşmeden DÖNER",
+    /\{\s*etiketOkundu\(\);\s*return;\s*\}/.test(urunDali));
+  const etBas8 = ekran.indexOf("const etiketOkundu");
+  const etiket = etBas8 >= 0 ? ekran.slice(etBas8, ekran.indexOf("const siparisAra", etBas8)) : "";
+  const acikDal = etiket.indexOf("if (!kayitAcik) {");
+  const dal = acikDal >= 0 ? etiket.slice(etiket.indexOf("return;", acikDal)) : "";
+  kontrol("3. okutma (kayıt açık, sipariş paketlenmiş) kaydı bitirir",
+    /await kaydiBitirVeSiradakine\(bu\);/.test(dal));
   /* Kullanıcı tarifi 29.11: ikinci etiket = Paketlendi. Ürünler eksikse paketlendi SAYILMAZ, kayıt BİTMEZ. */
   const eksikKapisi = dal.indexOf("if (!siparis.hazirlaniyor && !paketlenebilirMi(siparis)) {");
   const paketCagrisi = dal.indexOf("paketlendi();");

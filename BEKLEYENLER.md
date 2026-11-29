@@ -57,6 +57,12 @@ paketlendi SAYILMAZ ve kayıt BİTMEZ: kırmızı «Paket tamamlanmadı…» + h
 Bekçi pencereleri eskidi ve kırmızı yandı, kod doğruydu: `paketleme:dogrula` teyit bloğu `geriAl`a bağlandı, ses ölçütü ürün
 eşleşmesi bölgesine (`kalemBul(` sonrası) daraltıldı — etiket dalındaki BİLİNÇLİ `tonCal(false)` ilk eşleşme sanılıyordu.
 Mutasyon: zararsız YEŞİL · 28 bozma KIRMIZI (iki çapa kod taşınınca «uygulanamadı» dedi → taşındı).
+**[YAZILDI] 29.11 — kullanıcının GERÇEK akışı (bir önceki tarifin yerine):** _«1) sipariş barkodu okutulur, ürün bilgisi gelir,
+çalışan ürünü bulup getirir 2) ürün masaya konur, sipariş barkodu tekrar okutulur ve video kaydı başlar 3) paketleme biter, bir
+daha okutulur ve kayıt biter»_ + soru-cevap: ürün kayıt sırasında OKUTULUR (önerilen seçenek). → 1. okutma kayıt BAŞLATMAZ ·
+etiket (üst ya da ürün kutusunda) kayıt açık değilse BAŞLATIR, açıksa ürünler tamamsa paketlendi + bitir, eksikse durur.
+Başlatma tutmazsa (HATA/YANITSIZ) sonraki okutma yeniden başlatır (`onBasarisiz`). Bekçi 65 ölçüt; mutasyon zararsız YEŞİL ·
+32 bozma KIRMIZI.
 ⛔ **AÇIK:** ③ Türkiye kurulumu (`kurulum.cmd` + sır) ve ilk gerçek paket ·
 ⑤ Halil testi · telefon yolunun ilk hafta faturası ve
 `[sicak] bağlantı N/25` izlenecek.

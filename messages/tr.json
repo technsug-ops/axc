@@ -4749,7 +4749,7 @@
     "rafEslesti": "{kod} rafındasınız — bu siparişten burada {adet} kalem var. Ürünü okutunca teyitlenir.",
     "kameraBekliyor": "Kamera kaydı başlatılıyor… «● Kayıtta» yazısını bekleyin.",
     "kameraKayitta": "● Kayıtta — {siparis} — {sure}",
-    "kameraIpucu": "Paketlemeye başlayabilirsiniz. Bitince kargo etiketini yeniden okutun: sipariş «paketlendi» işaretlenir ve kayıt biter. Unutulursa kayıt 7 dakikada kendiliğinden kapanır.",
+    "kameraIpucu": "Ürünü okutup paketleyin. Bitince kargo etiketini yeniden okutun: sipariş «paketlendi» işaretlenir ve kayıt biter. Unutulursa kayıt 7 dakikada kendiliğinden kapanır.",
     "kameraBitiriliyor": "Kayıt bitiriliyor…",
     "kameraKaydedildi": "Video kaydedildi — {dosya} · {sure} · {boyut}",
     "kameraKaydedildiOtomatik": "7 dakika doldu, kayıt kendiliğinden kapandı — {dosya} · {sure} · {boyut}",
@@ -4761,7 +4761,8 @@
     "kameraSure": "{dk} dk {sn} sn",
     "kameraBoyut": "{mb} MB",
     "kameraPaketlendiIpucu": "Kamera kaydı açık — kargo etiketini yeniden okutun ya da «Paketlendi»ye basın; kayıt da biter.",
-    "etiketEksikUrun": "Paket tamamlanmadı — önce eksik ürünleri okutun. Sipariş paketlendi sayılmadı, kamera kaydı sürüyor."
+    "etiketEksikUrun": "Paket tamamlanmadı — önce eksik ürünleri okutun. Sipariş paketlendi sayılmadı, kamera kaydı sürüyor.",
+    "kameraBaslatIpucu": "Ürünü raftan alıp masaya koyunca kamera kaydını başlatmak için kargo etiketini yeniden okutun."
   },
   "Depo": {
     "baslik": "Depo kurulumu",
