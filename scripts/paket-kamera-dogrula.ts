@@ -245,11 +245,11 @@ const durum = (an: Date, d: object): Iz => ({ id: `d${++sira}`, action: "PAKET_V
   kontrol("bitirince etiket kutusu boşalır ve imleç oraya döner",
     /setKargoKodu\(""\);\s*kargoOdagi\.current\?\.focus\(\);/.test(yardimci));
 
-  const paket = ekran.slice(ekran.indexOf("const paketlendi = "), ekran.indexOf("const geriAl"));
+  const paket = ekran.slice(ekran.indexOf("const paketlendi = "), ekran.indexOf("const urunTeyitEt"));
   kontrol("Paketlendi başarılıysa kaydı bitirir",
     /if \("ok" in cevap\) \{[\s\S]{0,200}await kaydiBitirVeSiradakine\(siparis\);/.test(paket));
 
-  const teyit = ekran.slice(ekran.indexOf("const urunTeyitEt"), ekran.indexOf("const paketlendi = "));
+  const teyit = ekran.slice(ekran.indexOf("const urunTeyitEt"), ekran.indexOf("const geriAl"));
   const etiketDali = teyit.indexOf("if (aranacak === siparis.gonderiKodu || aranacak === siparis.siparisKodu) {");
   const urunArama = teyit.indexOf("kalemBul(");
   kontrol("ürün kutusunda okutulan kargo etiketi ürün aranmadan ÖNCE yakalanır",
@@ -257,6 +257,16 @@ const durum = (an: Date, d: object): Iz => ({ id: `d${++sira}`, action: "PAKET_V
   const dal = etiketDali >= 0 ? teyit.slice(etiketDali, urunArama) : "";
   kontrol("etiket dalı kaydı bitirir ve ürün sayımına düşmeden DÖNER",
     /await kaydiBitirVeSiradakine\(bu\);[\s\S]*?return;\s*\}/.test(dal));
+  /* Kullanıcı tarifi 29.11: ikinci etiket = Paketlendi. Ürünler eksikse paketlendi SAYILMAZ, kayıt BİTMEZ. */
+  const eksikKapisi = dal.indexOf("if (!siparis.hazirlaniyor && !paketlenebilirMi(siparis)) {");
+  const paketCagrisi = dal.indexOf("paketlendi();");
+  kontrol("etiket, paketlenmemiş siparişte Paketlendi'yi çağırır (işaretle + kaydı bitir)", paketCagrisi >= 0);
+  kontrol("ürünler eksikse kapı Paketlendi'den ÖNCE durdurur ve uyarır",
+    eksikKapisi >= 0 && paketCagrisi > eksikKapisi &&
+      /if \(!siparis\.hazirlaniyor && !paketlenebilirMi\(siparis\)\) \{\s*setEtiketUyarisi\(true\);\s*tonCal\(false\);[\s\S]{0,80}return;/.test(dal),
+    { eksikKapisi, paketCagrisi });
+  kontrol("eksik ürün uyarısı ekranda çiziliyor",
+    /\{etiketUyarisi \? \([\s\S]{0,200}t\("etiketEksikUrun"\)/.test(ekran));
   kosanBolumler.push("kısa yollar");
 }
 

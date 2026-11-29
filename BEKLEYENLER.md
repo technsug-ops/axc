@@ -48,6 +48,15 @@ MP4. Kayıt bitince `-c copy -movflags +faststart` ile normal MP4'e çevriliyor 
 çevirme düşerse parçalı dosya kalır, video kaybolmaz. Eski videolar için `eski-videolari-duzelt.cmd` (orijinale dokunmaz, yanına
 `_duzeltilmis` yazar). Ölçüm: gerçek kayıt **~9 MB/dk** (63 sn = 9,4 MB; 10 sn denemeden çıkan 6,5 MB tahmini AŞILDI).
 Bekçi 8. bölüm (+7, toplam 57); mutasyon: zararsız YEŞİL · 24 bozma KIRMIZI.
+**YAYIN 29.11.2026 (kullanıcı «yayınla»):** `main` b1580100 → **a3ed6dc1**, Vercel READY, bezirga.com takma adı bu dağıtımda,
+kamera ucu TAMAM, `canli:yetki` ✓.
+**[YAZILDI] 29.11 gece — kullanıcının tarif ettiği akış:** _«etiketi okutuyorum, kayıt başlıyor, imleç ürün kutusuna iniyor; …
+bitince kargo etiketini bir kere daha okutuyorum ve kayıt bitiyor, aynı zamanda sipariş paketlendi olarak işaretleniyor otomatik,
+en son imleç tekrar yukarı dönüyor»_ → ürün kutusunda okutulan etiket = Paketlendi (işaretle + kaydı bitir). ⛔ Ürünler eksikse
+paketlendi SAYILMAZ ve kayıt BİTMEZ: kırmızı «Paket tamamlanmadı…» + hata sesi (düğmenin `paketlenebilirMi` kuralıyla aynı).
+Bekçi pencereleri eskidi ve kırmızı yandı, kod doğruydu: `paketleme:dogrula` teyit bloğu `geriAl`a bağlandı, ses ölçütü ürün
+eşleşmesi bölgesine (`kalemBul(` sonrası) daraltıldı — etiket dalındaki BİLİNÇLİ `tonCal(false)` ilk eşleşme sanılıyordu.
+Mutasyon: zararsız YEŞİL · 28 bozma KIRMIZI (iki çapa kod taşınınca «uygulanamadı» dedi → taşındı).
 ⛔ **AÇIK:** ③ Türkiye kurulumu (`kurulum.cmd` + sır) ve ilk gerçek paket ·
 ⑤ Halil testi · telefon yolunun ilk hafta faturası ve
 `[sicak] bağlantı N/25` izlenecek.

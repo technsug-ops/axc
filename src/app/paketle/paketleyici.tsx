@@ -120,6 +120,8 @@ export function Paketleyici({
    * "raf = konum, adet değil" kuralı sessizce çiğnenirdi.
    */
   const [rafNotu, setRafNotu] = useState<string | null>(null);
+  /** K385 — ürünler eksikken kargo etiketi okutuldu: paketlendi sayılmadı, kayıt sürüyor. */
+  const [etiketUyarisi, setEtiketUyarisi] = useState(false);
   /**
    * ⚠ "BULUNAMADI" TEK BAYRAK DEĞİL, SEBEBİ TAŞIYAN BİR DEĞER. Üç apayrı
    * durum (hiç yok · kargoya verilmiş · iptal) tek cümleye sıkışınca
@@ -150,6 +152,7 @@ export function Paketleyici({
       setSonTeyitDetay(null);
       setOkunmayanKod(null);
       setUrunKodu("");
+      setEtiketUyarisi(false);
       if (cevap.durum === "BULUNDU") urunOdagi.current?.focus();
       /* K385 — sipariş bulunduysa kamera komutu: kayıt açıksa BİTİR, değilse BAŞLAT.
          Karar sunucuda (`lib/paket-kamera/kayit-durumu.ts`). */
@@ -181,6 +184,22 @@ export function Paketleyici({
     kargoOdagi.current?.focus();
   };
 
+  const paketlendi = () => {
+    if (!siparis) return;
+    basla(async () => {
+      const cevap = await paketlendiIsaretle(
+        siparis.saleId,
+        siparis.gonderiKodu ?? siparis.siparisKodu ?? "",
+        siparis.bulunanAlan,
+      );
+      if ("ok" in cevap) {
+        setSiparis({ ...siparis, hazirlaniyor: true });
+        /* K385 — Paketlendi kaydı da bitirir (açık kayıt yoksa hiçbir şey yazılmaz). */
+        await kaydiBitirVeSiradakine(siparis);
+      }
+    });
+  };
+
   /** ── 2. OKUTMA: raftan alınan ürün. Sunucuya GİTMEZ — kalemler elde. */
   const urunTeyitEt = (okunan?: string) => {
     const aranacak = (okunan ?? urunKodu).trim();
@@ -188,15 +207,31 @@ export function Paketleyici({
 
     /* K385 — ürün kutusunda BU siparişin kargo etiketi okutuldu: ürün değil, «bitti» demek.
        Yanlış ürün sayılmaz; kayıt biter, imleç sıradaki paket için etiket kutusuna döner. */
+    /* Kullanıcı tarifi 29.11.2026: «kargo etiketini bir kere daha okutuyorum ve kayıt bitiyor, aynı
+       zamanda sipariş paketlendi olarak işaretleniyor otomatik». Etiket = Paketlendi düğmesi.
+       ⛔ Ürünler eksikse paketlendi SAYILMAZ ve kayıt BİTMEZ — düğmenin kuralıyla aynı (sesli uyarı). */
     if (aranacak === siparis.gonderiKodu || aranacak === siparis.siparisKodu) {
       setUrunKodu("");
       setOkunmayanKod(null);
-      const bu = siparis;
-      basla(async () => {
-        await kaydiBitirVeSiradakine(bu);
-      });
+      setRafNotu(null);
+      if (!siparis.hazirlaniyor && !paketlenebilirMi(siparis)) {
+        setEtiketUyarisi(true);
+        tonCal(false);
+        urunOdagi.current?.focus();
+        return;
+      }
+      setEtiketUyarisi(false);
+      if (siparis.hazirlaniyor) {
+        const bu = siparis;
+        basla(async () => {
+          await kaydiBitirVeSiradakine(bu);
+        });
+      } else {
+        paketlendi();
+      }
       return;
     }
+    setEtiketUyarisi(false);
 
     const bulunan = kalemBul(siparis.kalemler, aranacak);
 
@@ -266,22 +301,6 @@ export function Paketleyici({
     }
     setUrunKodu("");
     urunOdagi.current?.focus();
-  };
-
-  const paketlendi = () => {
-    if (!siparis) return;
-    basla(async () => {
-      const cevap = await paketlendiIsaretle(
-        siparis.saleId,
-        siparis.gonderiKodu ?? siparis.siparisKodu ?? "",
-        siparis.bulunanAlan,
-      );
-      if ("ok" in cevap) {
-        setSiparis({ ...siparis, hazirlaniyor: true });
-        /* K385 — Paketlendi kaydı da bitirir (açık kayıt yoksa hiçbir şey yazılmaz). */
-        await kaydiBitirVeSiradakine(siparis);
-      }
-    });
   };
 
   const geriAl = () => {
@@ -478,6 +497,13 @@ export function Paketleyici({
               bitirmez. Ürün hâlâ okutulacak. Nötr renk bunu söylüyor.
               ⚠ Yalnız raf okununca çıkar; sonraki ürün okumasında silinir.
             */}
+            {/* K385 — eksik ürünle okutulan etiket: kırmızı, çünkü bir iş YAPILMADI (İlke #5). */}
+            {etiketUyarisi ? (
+              <p className={`rounded-md p-3 text-sm font-medium ${DURUM_KUTUSU.olumsuz}`} role="alert">
+                {t("etiketEksikUrun")}
+              </p>
+            ) : null}
+
             {rafNotu ? (
               <div className={`rounded-md p-3 ${DURUM_KUTUSU.notr}`} role="status">
                 <p className="flex items-center gap-2 text-sm">

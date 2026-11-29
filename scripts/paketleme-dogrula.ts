@@ -257,7 +257,7 @@ function siparis(kalemler: PaketKalemi[]): PaketSiparisi {
    */
   const teyitFonksiyonuBasi = yorumsuz.indexOf("const urunTeyitEt");
   const teyitFonksiyonuSonu = yorumsuz.indexOf(
-    "const paketlendi = ()",
+    "const geriAl = ()",
     teyitFonksiyonuBasi,
   );
   const teyitFonksiyonuBlogu =
@@ -332,12 +332,18 @@ function siparis(kalemler: PaketKalemi[]): PaketSiparisi {
   /* ⚠ PENCERE SABİT UZUNLUK DEĞİL, FONKSİYONUN SONU (29.11.2026, K385): 900 karakterlik
      pencere, fonksiyona kargo-etiketi dalı eklenince ses çağrısını dışarıda bıraktı ve
      kırmızı yandı — kod doğruydu, pencere eskimişti (anayasa: «pencere ölçülür; gövde
-     büyüyünce dar pencere kör kalır»). Blok, bir sonraki eylemin tanımında biter. */
+     büyüyünce dar pencere kör kalır»). Blok, bir sonraki eylemin (`geriAl`) tanımında biter. */
   const teyitBasi = yorumsuz.indexOf("const urunTeyitEt");
-  const teyitSonu = teyitBasi < 0 ? -1 : yorumsuz.indexOf("const paketlendi = ", teyitBasi);
+  const teyitSonu = teyitBasi < 0 ? -1 : yorumsuz.indexOf("const geriAl = ", teyitBasi);
   const teyitBloku = teyitBasi < 0 || teyitSonu < 0 ? "" : yorumsuz.slice(teyitBasi, teyitSonu);
   kontrol("teyit fonksiyonu bulundu", teyitBasi >= 0 && teyitSonu > teyitBasi);
-  const sesCagrisi = teyitBloku.match(/tonCal\(([^)]*)\)/);
+  /* ⚠ SES ÖLÇÜTÜ ÜRÜN EŞLEŞMESİ BÖLGESİNDE (29.11.2026, K385): fonksiyonun başına kargo-etiketi
+     dalı eklendi ve orada BİLİNÇLİ sabit `tonCal(false)` var (eksik ürünle etiket = her zaman
+     hata sesi). İlk eşleşmeyi alan ölçüt onu buldu ve «sabit argüman» diye kırmızı yandı.
+     Ölçtüğümüz şey ÜRÜN okutmasının sesi: bölge `kalemBul(`dan başlar; yoksa ölçüt kırmızı. */
+  const urunBolgesiBasi = teyitBloku.indexOf("kalemBul(");
+  kontrol("ürün eşleşmesi bölgesi bulundu", urunBolgesiBasi >= 0);
+  const sesCagrisi = urunBolgesiBasi < 0 ? null : teyitBloku.slice(urunBolgesiBasi).match(/tonCal\(([^)]*)\)/);
   kontrol("sesli onay teyit anında çağrılıyor", sesCagrisi !== null);
   kontrol(
     "  ...argümanı SABİT DEĞİL (eşleşme sonucuna bağlı)",
