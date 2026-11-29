@@ -141,6 +141,21 @@ export function Paketleyici({
   const adim = siradakiAdim({ siparis, sonOkumaEslestiMi });
 
   /**
+   * K385 — İMLEÇ HEDEFİ, SUNUCU İŞİ BİTİNCE VERİLİR (Türkiye denemesi 29.11.2026: «ilk okutmadan
+   * sonra imleç ürün kısmına inmiyor»). İki sebep ölçüldü: ① ürün kutusu arama dönüşünde henüz
+   * ÇİZİLMEMİŞTİ (ref boş) · ② iki kutu da sunucu beklerken `disabled={bekliyor}` — kilitlenen kutu
+   * imleci KAYBEDER, yani işlem ortasında verilen her odak boşa gidiyordu. Çare: hedef bir kenara
+   * yazılır, kutular açılıp çizildikten SONRA verilir.
+   */
+  const odakHedefi = useRef<"urun" | "kargo" | null>(null);
+  const acikSiparisId = siparis?.saleId ?? null;
+  useEffect(() => {
+    if (bekliyor || odakHedefi.current === null) return;
+    (odakHedefi.current === "urun" ? urunOdagi : kargoOdagi).current?.focus();
+    odakHedefi.current = null;
+  }, [bekliyor, acikSiparisId]);
+
+  /**
    * K385 — KAYDI BİTİR (kullanıcı isteği 29.11.2026: «kaydı bitirmek için etiket kutusuna
    * dönüp kodu silip yeniden okutmak çok vakit alıyor»). Paketlendi düğmesi ve ürün
    * kutusunda okutulan kargo etiketi çağırır. Açık kayıt yoksa sunucu hiçbir şey yazmaz.
@@ -154,6 +169,7 @@ export function Paketleyici({
       setKamera({ tur: "YAZILAMADI" });
     }
     setKargoKodu("");
+    odakHedefi.current = "kargo";
     kargoOdagi.current?.focus();
   };
 
@@ -204,6 +220,7 @@ export function Paketleyici({
             : { tur: "YAZILAMADI" },
         );
       });
+      odakHedefi.current = "urun";
       urunOdagi.current?.focus();
       return;
     }
@@ -248,7 +265,13 @@ export function Paketleyici({
       setOkunmayanKod(null);
       setUrunKodu("");
       setEtiketUyarisi(false);
-      if (cevap.durum === "BULUNDU") urunOdagi.current?.focus();
+      /* K385 (Türkiye denemesi 29.11.2026): kod üst kutuda KALIRSA okuyucu ikinci okutmayı onun
+         ARKASINA ekliyordu («6275…6275…») ve etiket tanınmıyordu. Bulununca kutu boşalır; sipariş ve
+         gönderi no aşağıda yazılı. İmleç ürün kutusuna `useEffect`le iner (aşağıda). */
+      if (cevap.durum === "BULUNDU") {
+        setKargoKodu("");
+        odakHedefi.current = "urun";
+      }
       /* K385 — kullanıcı akışı 29.11.2026: 1. okutma YALNIZ bilgi getirir, kayıt BAŞLAMAZ
          (çalışan ürünü raftan getirir). Kayıt etiketin 2. okutmasında başlar (`etiketOkundu`). */
       setKamera(null);

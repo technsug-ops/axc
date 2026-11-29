@@ -188,6 +188,16 @@ const durum = (an: Date, d: object): Iz => ({ id: `d${++sira}`, action: "PAKET_V
     /kamera\.baslaKomutId !== basarisizKomut/.test(et) && /onBasarisiz=\{setBasarisizKomut\}/.test(ekran));
   kontrol("şerit çiziliyor", /\{kamera \? \(\s*<KameraSeridi\s+key=\{[^\n]+\}\s+istek=\{kamera\}\s+onBasarisiz=\{setBasarisizKomut\}\s*\/>/.test(ekran));
   kontrol("1. okutmadan sonra kaydın nasıl başlayacağı yazar", /\) : siparis \? \([\s\S]{0,300}t\("kameraBaslatIpucu"\)/.test(ekran));
+  /* Türkiye denemesi 29.11: imleç inmiyordu (kutu çizilmemiş + bekleyişte kilitli) ve üstte kalan
+     koda ikinci okutma EKLENİYORDU. Odak hedefe yazılır, kutular açılınca verilir. */
+  kontrol("sipariş bulununca üst kutu BOŞALIR ve hedef ürün kutusu olur",
+    /if \(cevap\.durum === "BULUNDU"\) \{\s*setKargoKodu\(""\);\s*odakHedefi\.current = "urun";\s*\}/.test(ara));
+  kontrol("odak, sunucu işi bitince (kutular açıkken) verilir",
+    /useEffect\(\(\) => \{\s*if \(bekliyor \|\| odakHedefi\.current === null\) return;\s*\(odakHedefi\.current === "urun" \? urunOdagi : kargoOdagi\)\.current\?\.focus\(\);/.test(ekran));
+  kontrol("2. okutma sonrası hedef ürün kutusu", /odakHedefi\.current = "urun";\s*urunOdagi\.current\?\.focus\(\);\s*return;/.test(et));
+  const bitirBas = ekran.indexOf("const kaydiBitirVeSiradakine");
+  kontrol("kayıt bitince hedef etiket kutusu",
+    bitirBas >= 0 && /setKargoKodu\(""\);\s*odakHedefi\.current = "kargo";/.test(ekran.slice(bitirBas, ekran.indexOf("};", bitirBas))));
   const serit = kaynakOku("src/app/paketle/kamera-seridi.tsx").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
   kontrol("şerit YANITSIZ'ı kırmızı yazar", /\} else \{\s*renk = DURUM_KUTUSU\.olumsuz;\s*yazi = t\("kameraYanitsiz"\);/.test(serit));
   kontrol("şerit «kayıtta» yazısını yalnız KAYITTA durumunda yazar",
@@ -253,7 +263,7 @@ const durum = (an: Date, d: object): Iz => ({ id: `d${++sira}`, action: "PAKET_V
   kontrol("bitirme yardımcısı kameraBitir'i çağırır — kameraOkutma'yı DEĞİL (Paketlendi asla kayıt başlatmaz)",
     /await kameraBitir\(s\.saleId\)/.test(yardimci) && !/kameraOkutma/.test(yardimci));
   kontrol("bitirince etiket kutusu boşalır ve imleç oraya döner",
-    /setKargoKodu\(""\);\s*kargoOdagi\.current\?\.focus\(\);/.test(yardimci));
+    /setKargoKodu\(""\);\s*odakHedefi\.current = "kargo";\s*kargoOdagi\.current\?\.focus\(\);/.test(yardimci));
 
   const paket = ekran.slice(ekran.indexOf("const paketlendi = "), ekran.indexOf("const urunTeyitEt"));
   kontrol("Paketlendi başarılıysa kaydı bitirir",

@@ -63,6 +63,13 @@ daha okutulur ve kayıt biter»_ + soru-cevap: ürün kayıt sırasında OKUTULU
 etiket (üst ya da ürün kutusunda) kayıt açık değilse BAŞLATIR, açıksa ürünler tamamsa paketlendi + bitir, eksikse durur.
 Başlatma tutmazsa (HATA/YANITSIZ) sonraki okutma yeniden başlatır (`onBasarisiz`). Bekçi 65 ölçüt; mutasyon zararsız YEŞİL ·
 32 bozma KIRMIZI.
+**YAYIN 29.11 (kullanıcı «canlıya al»):** `main` → **3702ec4a**, Vercel READY, kamera ucu TAMAM, `canli:yetki` ✓.
+**[YAZILDI] 29.11 — Türkiye denemesi bulgusu:** üç okutma akışı ÇALIŞTI (kayıt başladı, ürün okutuldu, kayıt bitti) ama ① ilk
+okutmadan sonra imleç ürün kutusuna İNMEDİ — iki sebep: kutu henüz çizilmemişti (ref boş) ve iki kutu da bekleyişte
+`disabled={bekliyor}` (kilitlenen kutu imleci kaybeder; işlem ortasındaki her odak boşa gidiyordu) · ② üst kutuda tekrar okutma
+işe yaramadı: kod kutuda kalıyordu, okuyucu ikinci okutmayı ARKASINA ekledi. Çare: odak hedefe yazılır (`odakHedefi`), kutular
+açılınca verilir; bulununca üst kutu boşalır. Bekçi 69; mutasyon zararsız YEŞİL · 35 bozma KIRMIZI. ⚠ Odak davranışı tarayıcıda
+ÖLÇÜLMEDİ (tarayıcı otomasyonu yok) — doğrulama Türkiye cihazında.
 ⛔ **AÇIK:** ③ Türkiye kurulumu (`kurulum.cmd` + sır) ve ilk gerçek paket ·
 ⑤ Halil testi · telefon yolunun ilk hafta faturası ve
 `[sicak] bağlantı N/25` izlenecek.
