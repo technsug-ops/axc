@@ -351,6 +351,21 @@ yenilenir, eski bağlantılar düşer; K359'da aynı hamle hatayı sıfıra indi
 · **④ `scripts/tmp/*` deney betikleri depoya girmez** (gitignore); K381 ölçümlerinin yeniden koşulabilir hâli: `havuz-deneyi.ts` ·
   `teshis-deneyi.ts` · `kesinti-sayaclari.ts` (hepsi salt okuma, `.env.canli` ile).
 
+⭐ **─── ② İLK ÖLÇÜLEN KESİNTİ — 02.12.2026 (kullanıcı «TR 10:22'de yine oldu, kendisi düzeldi»):** Vercel günlüğü
+(`vercel logs --scope technsug-ops-projects --project axc`, 04:00–08:20 UTC, tek dağıtım `dpl_41YSQ…M6tFd5`, salt okuma):
+· **Pencere:** ilk `havuz takıldı` **06:57:11 UTC** (`/satislar`), son **07:30:05 UTC** → **09:57–10:30 TR, ~33 dk**. Düşenler yalnız
+  sayfalar (`/` · `/satislar` · `/alimlar` · mal kabul · ürün · `/giris`); 53 takılma.
+· **Teşhis sınıfı: 52 / 52 `ZAMAN_ASIMI`** (45012 «failed to create socket after 5000ms», `kaynak: null`). **KOTA_DOLU 0 · BAGLANDI 0 · RET 0.**
+· **Kota dolu DEĞİLDİ:** sıcak uç pencere boyunca her dakika yazdı, bağlantımız **2–13 / 25** (eşik 22'ye hiç yaklaşmadı).
+· **Çekimler çalıştı:** ty-cekim 34 · hb-cekim 17 · sicak 34 istek, her dakika `AuditLog yazıldı`.
+· **Ayırt edici:** sıcak ucun kaynağı 07:07'de `63.176.150.101` → **`3.70.170.235`** değişti ve o IP'den bağlantı KAS'ta görüldü — yani
+  kesintinin ORTASINDA bir Vercel çıkışından YENİ bağlantı kuruldu; sayfa kopyalarınınki kurulamadı. 07:31'de yeni IP `63.187.79.40`.
+· **Hüküm:** aday **A (kota) ÇÜRÜDÜ**. Kalan **B**: KAS'a giden yeni TCP el sıkışması BAZI çıkışlardan cevapsız kalıyor (kara delik
+  davranışı — 20.11 deneyindeki `203.0.113.1` ile aynı). Bizim taraf ölçüldü ve temiz; karşı tarafta teşhis aracımız yok.
+· **EKSİK:** düşen sayfa kopyasının **kendi çıkış IP'si** bilinmiyor (teşhis bağlanamayınca `kaynak` boş). KAS'a sorulacak soru tam
+  bu IP'yi ister. ⚠ Tek tuhaflık: bir teşhis `sureMs 282196` yazdı (5,5 sn yarışa rağmen) — kopyanın istekler arası dondurulması
+  zamanlayıcıyı uzatmış olabilir; ÖLÇÜLMEDİ.
+
 **Halil test listesi (yayından sonra; çoğu benim okuyacağım günlük satırları):**
 ① Ben: yayından 10 dk sonra Vercel günlüğünde `[sicak] bağlantı N/25 kaynak IP` satırı dakikada bir var mı; N sakin anda 9–15 beklenir.
 ② Ben: `https://www.bezirga.com/api/cron/sicak` cevabında `baglanti: {n, kaynak, kota: 25}` alanı (sırla).
