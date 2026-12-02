@@ -25,6 +25,8 @@ import { prisma } from "@/lib/prisma";
 import { tarihGirdisi } from "@/lib/bicim";
 
 import { DuzeltmeFormu } from "./duzeltme-formu";
+import { TedarikciIadesiFormu } from "./tedarikci-iadesi-formu";
+import { iadeEdilebilirPartiler } from "@/lib/tedarikci-iadesi-veri";
 import { acikPartilerToplu, varyantStogu } from "@/lib/stok";
 import { KART_PARTI_CAPASI, kalanMaliyetOzeti, partilerinParaBirimi } from "@/lib/kart-partileri";
 import { sonSayimTarihleri } from "@/lib/sayim-damgasi";
@@ -76,6 +78,11 @@ export default async function VaryantHareketleriSayfasi({
    * stok gören ama maliyet görmemesi gereken biri maliyeti burada görürdü.
    */
   const maliyetGorur = await izinVarMi("urun.gor");
+  /**
+   * TEDARİKÇİYE İADE (K386) — partiler maliyet ve kart taşır; bölüm yalnız
+   * iade/tazminat yazabilene (`tazminat.yaz`) çizilir. Eylem aynı izni ister.
+   */
+  const iadeYazar = await izinVarMi("tazminat.yaz");
 
   const [stok, hareketler, partiHaritasi] = await Promise.all([
     varyantStogu(variantId),
@@ -99,6 +106,8 @@ export default async function VaryantHareketleriSayfasi({
     }),
     maliyetGorur ? acikPartilerToplu(prisma, [variantId]) : Promise.resolve(null),
   ]);
+  const iadePartileri = iadeYazar ? await iadeEdilebilirPartiler(variantId) : [];
+  const tTi = await getTranslations("TedarikciIadesi");
 
   const partiler = (partiHaritasi?.get(variantId) ?? []).map((pa) => ({
     kalanAdet: pa.kalanAdet,
@@ -127,6 +136,15 @@ export default async function VaryantHareketleriSayfasi({
       return (
         <Baglanti href={`/satislar/${hareket.returnItem.return.saleId}`}>
           {hareket.returnItem.return.code ?? tIade("baslik")}
+        </Baglanti>
+      );
+    }
+
+    // Tedarikçiye iade (K386): iade listesine, ürünün SKU'suyla süzülmüş.
+    if (hareket.compensationId) {
+      return (
+        <Baglanti href={`/tedarikci-iadeleri?q=${encodeURIComponent(varyant!.sku)}`}>
+          {tTi("kaynakEtiketi")}
         </Baglanti>
       );
     }
@@ -277,6 +295,60 @@ export default async function VaryantHareketleriSayfasi({
           yon: n.yon,
         }))}
       />
+
+      {iadeYazar ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>{tTi("bolumBaslik")}</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {iadePartileri.length === 0 ? (
+              <p className="text-muted-foreground text-sm">{tTi("partiYok")}</p>
+            ) : (
+              <ul className="max-w-3xl divide-y rounded-lg border">
+                {iadePartileri.map((p) => {
+                  const birim = p.birimMaliyet === null ? tTi("maliyetBilinmiyor") : bicim.para(p.birimMaliyet, p.paraBirimi);
+                  return (
+                    <li key={p.hareketId} className="flex flex-wrap items-center gap-x-4 gap-y-2 p-3 text-sm">
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <div className="flex flex-wrap items-center gap-x-2">
+                          <Baglanti href={`/alimlar/${p.alimId}`}>{p.alimKodu}</Baglanti>
+                          <span className="text-muted-foreground">{bicim.tarih(p.girisTarihi)}</span>
+                          {p.siparisNo ? <KopyalanabilirKod deger={p.siparisNo} etiket={ortak("siparisNo")} /> : null}
+                        </div>
+                        <div className="text-muted-foreground text-xs">
+                          {p.tedarikci ?? tTi("tedarikciYok")} · {p.kart ?? tTi("kartYok")}
+                        </div>
+                      </div>
+                      <div className="tabular-nums">
+                        {tTi("partideKalan", { adet: p.kalanAdet })} · {birim}
+                      </div>
+                      <TedarikciIadesiFormu
+                        variantId={varyant.id}
+                        parti={{
+                          hareketId: p.hareketId,
+                          alimKodu: p.alimKodu,
+                          girisGunu: bicim.tarih(p.girisTarihi),
+                          tedarikci: p.tedarikci,
+                          kart: p.kart,
+                          kalanAdet: p.kalanAdet,
+                          birimMaliyet: p.birimMaliyet,
+                          birimMaliyetMetni: birim,
+                          paraBirimi: p.paraBirimi,
+                        }}
+                      />
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            <p className="text-muted-foreground text-xs">
+              {tTi("bolumNotu")}{" "}
+              <Baglanti href="/tedarikci-iadeleri">{tTi("listeyeGit")}</Baglanti>
+            </p>
+          </CardContent>
+        </Card>
+      ) : null}
 
       <Card>
         <CardHeader>

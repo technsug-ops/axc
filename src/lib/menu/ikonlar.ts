@@ -86,6 +86,7 @@ export const MENU_IKONLARI: Record<string, LucideIcon> = {
   ozellikler: ToggleRight,
   hakedis: Banknote,
   tazminat: PackageX,
+  tedarikciIadeleri: Undo2,
   nakitTakvimi: CalendarClock,
   gunlukOzet: Sparkles,
   rapor: BarChart3,

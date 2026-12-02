@@ -13,7 +13,7 @@
 
 ---
 
-## 🔴 K386 — TEDARİKÇİYE İADE: STOKTAKİ MAL ALINDIĞI YERE, PARA O PARTİNİN KARTINA · 02.12.2026 · [ŞEMA CANLIDA — EKRANLAR YAZILMADI]
+## 🔴 K386 — TEDARİKÇİYE İADE: STOKTAKİ MAL ALINDIĞI YERE, PARA O PARTİNİN KARTINA · 02.12.2026 · [EKRANLAR YAZILDI 03.12 — HALİL TESTİ BEKLİYOR]
 
 **İstek (kullanıcı 02.12.2026):** mal kabulü yapılmış, stokta görünen ürünü fiyat değişimi · sonradan fark edilen arıza · parça eksiği · garanti sebebiyle alındığı yere iade etmek; ücret o ürünü alan karta dönmeli. Bugün yoktu: K305 alım iadesi yalnız mal kabulde HASARLI gelip stoğa hiç girmemiş adedi kapsıyor (`hasarliAdet` tavanı), stoktan düşen hareket yok.
 
@@ -24,6 +24,25 @@
 **Yapıldı:** migration `20261202120000_tedarikciye_iade` canlıda koştu 02.12 (yalnız ekleme; sağlık kontrolü temiz) · etiket «Tedarikçiye iade».
 **Yapılacak:** form (parti seçimi, sayım + dönem kapıları) · kapanış düğmeleri (para döndü / ürün geri geldi / reddedildi) · «Tedarikçiye iadeler» listesi (arama + toplam) · rapor «iade farkı» satırı · kart borcunda `settledAmount` · SUPPLIER_RETURN okuyucularının taranması (tip listesi tutan her süzgeç) · bekçi + mutasyon · Halil test listesi.
 **Ayrı kalem, bu pakette değil:** alış iadesinin KDV dönem raporunda indirilecek KDV'den düşülmesi.
+**[YAZILDI] 03.12.2026 (kullanıcı «ekranları yaz, sonra yayınla»):** kural `src/lib/tedarikci-iadesi.ts` (saf) · veri
+`tedarikci-iadesi-veri.ts` · eylemler `src/app/tedarikci-iadeleri/actions.ts` · ekran `/tedarikci-iadeleri` (menü «Para»
+grubu) + Stok › ürün sayfasında «Tedarikçiye iade» bölümü (yalnız ALIMA bağlı açık partiler; geri gelen mal da iade
+edilebilir). Kararlar: iade tarihi BUGÜN (geçmişe yazılmaz) · sayım + dönem kapısı ısrarsız durur (sunucu ısrarı yine
+ölçer) · kapanış koşullu güncelleme (çift tıklama iki kez stoğa sokamaz) · «ürün geri geldi» = SETTLED + `settledAmount 0`
+· «reddedildi» = REJECTED · geri gelen mal ARTI `SUPPLIER_RETURN` (yeni parti, aynı maliyet, `sourceMovementId` YOK).
+Ayrım: `/tazminat` ve açık alacak özeti tedarikçi iadelerini göstermez (`TAZMINAT_KOSULU`), tazminat eylemleri onları
+reddeder. Kart borcu `settledAmount ?? amount` okur, satır `tiade-` önekiyle kendi ekranına gider. Rapor: gelir/alım
+iadesi DEĞİL, yalnız FARK (dönen − net giden maliyet) GERÇEK NET'e girer; maliyeti bilinmeyen ayrı sayılır.
+Bekçi `tedarikci-iadesi:dogrula` 72 ölçüt, 4 bölüm sayaçlı. Mutasyon (scratchpad harness, kopyadan geri yazım): zararsız
+YEŞİL · 39 bozma KIRMIZI. `sayim-korumasi:dogrula` ilk koşumda HAKLI olarak durdurdu (ısrar ölçülmüyordu) → düzeltildi.
+Migration YOK, yeni izin YOK (`tazminat.yaz`). ⚠ Tarayıcıda/mobilde ölçülmedi — doğrulama kullanıcıda.
+**Halil test listesi:** ① Stok › bir ürün › «Tedarikçiye iade» bölümünde alım kodlu partiler görünüyor, «partide N» ve
+birim maliyet yazıyor · ② «Tedarikçiye iade» → adet 1, sebep «Arıza» → kaydet: «Mevcut stok» 1 düşer, hareket geçmişinde
+«Tedarikçiye iade −1» satırı · ③ partideki kalandan fazla adet → «Bu partide yalnız N adet kaldı» · ④ Menü › Tedarikçiye
+iadeler: iade satırı, «Açık iade» kutusu talep tutarı kadar · ⑤ «Para döndü» → tutarı talepten 100 az gir: «Dönen» ve
+«Fark −₺100», kart borcunda alımın kartından dönen tutar düşer, dönem raporunda «Tedarikçiye iade farkı −₺100» ·
+⑥ ikinci iade → «Ürün geri geldi»: stok geri gelir, aynı birim maliyet · ⑦ üçüncü iade → «Reddedildi»: stok geri gelir ·
+⑧ Tazminat ekranında bu iadeler GÖRÜNMEZ · ⑨ telefonda form ve düğmeler · mimar onayı.
 
 ## 🟡 K385 — PAKET KAMERASI: OKUTUNCA KAYIT, SİPARİŞ NUMARASIYLA VİDEO · 28.11.2026 · [CANLIDA — HALİL TESTİ KISMEN GEÇTİ 29.11; KALAN ADIMLAR BEKLİYOR]
 

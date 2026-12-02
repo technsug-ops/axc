@@ -154,6 +154,8 @@ export const MENU_BOLUM: Record<string, string | null> = {
   ortaklik: "ortaklik",
   ozellikler: "ozellikler",
   tazminat: "tazminat",
+  /** K386 — kendi bölümü yazılana kadar tazminat bölümünde anlatılır. */
+  tedarikciIadeleri: "tazminat",
   hakedis: "hakedis",
   nakitTakvimi: "nakit",
   depoKurulumu: "depo",

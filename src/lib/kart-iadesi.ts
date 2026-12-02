@@ -38,10 +38,15 @@ export type KartIadesi = {
    * alımın sayısı — panoda yazılı.
    */
   taksitSayisi: number;
+  /**
+   * K386 — stoktan tedarikçiye iade mi. Ekstre satırı kendi ekranına gider
+   * (`tiade-` öneki → `/tedarikci-iadeleri`); `/tazminat` onu listelemiyor.
+   */
+  tedarikciIadesi?: boolean;
 };
 
 export function alimIadeleriniBorcaCevir(iadeler: readonly KartIadesi[], kartId: string, paraBirimi: string): BorcAlimi[] {
   return iadeler
     .filter((i) => i.kartId === kartId && i.paraBirimi === paraBirimi && i.tutar > 0)
-    .map((i) => ({ id: `iade-${i.id}`, kod: `${i.alimKodu} · iade`, tarih: i.tarih, tutar: -i.tutar, taksitSayisi: Math.max(1, i.taksitSayisi) }));
+    .map((i) => ({ id: `${i.tedarikciIadesi ? "tiade" : "iade"}-${i.id}`, kod: `${i.alimKodu} · iade`, tarih: i.tarih, tutar: -i.tutar, taksitSayisi: Math.max(1, i.taksitSayisi) }));
 }

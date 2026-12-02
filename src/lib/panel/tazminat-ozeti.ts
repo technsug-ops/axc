@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { acikAlacakToplami, type TazminatKaydi } from "@/lib/tazminat";
+import { TAZMINAT_KOSULU } from "@/lib/tedarikci-iadesi";
 
 /**
  * ============================================================================
@@ -15,6 +16,8 @@ export async function acikTazminatOzetiGetir(): Promise<
   { paraBirimi: string; tutar: number }[]
 > {
   const kayitlar = await prisma.compensation.findMany({
+    /* K386: özet `/tazminat`a götürür; o liste tedarikçi iadelerini göstermez — sayı = liste. */
+    where: TAZMINAT_KOSULU,
     select: { status: true, amount: true, currency: true },
   });
 

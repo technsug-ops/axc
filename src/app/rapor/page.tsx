@@ -55,6 +55,7 @@ import {
   TAZMINAT_TAHSILAT_EYLEMLERI,
   tazminatTahsilTarihleri,
 } from "@/lib/tazminat";
+import { donenTutar, iadeFarki } from "@/lib/tedarikci-iadesi";
 
 import {
   KIYAS_ANAHTARLARI,
@@ -434,9 +435,12 @@ export default async function RaporSayfasi({
         select: {
           id: true,
           amount: true,
+          settledAmount: true,
           currency: true,
           supplier: { select: { name: true } },
           carrier: { select: { name: true } },
+          /* K386 — bağlı stok hareketi = tedarikçiye iade; maliyeti farkı kurar. */
+          stokHareketleri: { select: { quantityDelta: true, unitCostAmount: true } },
           purchaseItem: {
             select: { variant: { select: { product: { select: { name: true } } } } },
           },
@@ -451,7 +455,8 @@ export default async function RaporSayfasi({
     id: k.id,
     // Bulunamayan tarih olamaz — `tahsilTarihleri` kümesinden geldi.
     tarih: tahsilTarihleri.get(k.id)!,
-    tutar: Number(k.amount.toString()),
+    /* K386: dönen para `settledAmount ?? amount` (eski kayıtlar talep kadar). */
+    tutar: donenTutar({ amount: Number(k.amount.toString()), settledAmount: sayi(k.settledAmount) }),
     paraBirimi: k.currency,
     karsiTaraf: k.supplier?.name ?? k.carrier?.name ?? null,
     urunAdi:
@@ -461,6 +466,15 @@ export default async function RaporSayfasi({
     /* K305: alım kalemine bağlı = mal kabulde hasarlı, stoğa girmemiş adedin
        karta dönen parası — gelir DEĞİL (bkz. `RaporTazminat.alimIadesi`). */
     alimIadesi: k.purchaseItem !== null,
+    tedarikciIadesi:
+      k.stokHareketleri.length > 0
+        ? {
+            fark: iadeFarki(
+              donenTutar({ amount: Number(k.amount.toString()), settledAmount: sayi(k.settledAmount) }),
+              k.stokHareketleri.map((h) => ({ miktar: h.quantityDelta, birimMaliyet: sayi(h.unitCostAmount) })),
+            ),
+          }
+        : null,
   }));
 
   const girdi = { satislar, iadeler, giderler, duzeltmeler, tazminatlar };
@@ -690,6 +704,12 @@ export default async function RaporSayfasi({
                 : ""}
             {/* K209: sıfırken formülde görünmez — boş terim bilgi taşımaz. */}
             {b.tazminatGeliri > 0 ? ` + ${para(b.tazminatGeliri)}` : ""}
+            {/* K386: tedarikçiye iade farkı — eksi ise zarar olarak düşer. */}
+            {b.tedarikciIadeFarki < 0
+              ? ` − ${para(-b.tedarikciIadeFarki)}`
+              : b.tedarikciIadeFarki > 0
+                ? ` + ${para(b.tedarikciIadeFarki)}`
+                : ""}
           </div>
         </div>
 
@@ -844,6 +864,31 @@ export default async function RaporSayfasi({
             ].map((durum) => (
               <KarSorunuCozumu key={durum} durum={durum} />
             ))}
+          </div>
+        ) : null}
+
+        {/* --------------- TEDARİKÇİYE İADE FARKI (K386) ---------------
+            Dönen para − stoktan giden malın maliyeti. Yalnız iade varsa çizilir;
+            kaynak listesi `/tedarikci-iadeleri`nde (İlke #16). */}
+        {b.tedarikciIadesiAdedi > 0 ? (
+          <div className="space-y-1 rounded-lg border p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-sm font-medium">{t("tedarikciIadeFarkiBaslik")}</div>
+              <Button variant="outline" size="sm" asChild>
+                <Link href="/tedarikci-iadeleri">{t("tedarikciIadeleriniGor")}</Link>
+              </Button>
+            </div>
+            <div className={`text-2xl font-semibold ${b.tedarikciIadeFarki < 0 ? DURUM_YAZISI.olumsuz : ""}`}>
+              {para(b.tedarikciIadeFarki)}
+            </div>
+            <p className="text-muted-foreground text-xs">
+              {t("tedarikciIadeFarkiNotu", { sayi: b.tedarikciIadesiAdedi, tutar: para(b.tedarikciIadesiTutari) })}
+            </p>
+            {b.tedarikciIadeFarkiBilinmeyen > 0 ? (
+              <p className={`text-xs ${DURUM_YAZISI.uyari}`}>
+                {t("tedarikciIadeFarkiBilinmeyen", { sayi: b.tedarikciIadeFarkiBilinmeyen })}
+              </p>
+            ) : null}
           </div>
         ) : null}
 

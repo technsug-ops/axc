@@ -136,6 +136,14 @@ export type RaporTazminat = {
    * tazminat GELİRDİR (orada maliyet kâra yansımış).
    */
   alimIadesi: boolean;
+  /**
+   * K386 — STOKTAN TEDARİKÇİYE İADE. Verilirse kayıt ALIM İADESİ SAYILMAZ ve
+   * gelir de DEĞİLDİR: mal stoktan maliyetiyle çıktı, para karta döndü.
+   * GERÇEK NET'e yalnız FARK girer (dönen − net giden maliyet; eksi = zarar,
+   * kullanıcı kararı ②). `fark: null` = maliyeti bilinmeyen hareket var —
+   * sıfır varsayılmaz, ayrı sayılır.
+   */
+  tedarikciIadesi?: { fark: number | null } | null;
 };
 
 export type RaporGirdisi = {
@@ -256,6 +264,11 @@ export type ParaBirimiRaporu = {
   /** K305 — karta dönen alım iadeleri; GERÇEK NET'e GİRMEZ (bilgi satırı). */
   alimIadesiAdedi: number;
   alimIadesiTutari: number;
+  /** K386 — stoktan tedarikçiye iadeler: dönen para (bilgi) ve FARK (GERÇEK NET'e girer). */
+  tedarikciIadesiAdedi: number;
+  tedarikciIadesiTutari: number;
+  tedarikciIadeFarki: number;
+  tedarikciIadeFarkiBilinmeyen: number;
   /** Eskiden yeniye — `hesaplanamayanSatislar` ile AYNI sıralama kuralı. */
   tazminatKalemleri: RaporTazminat[];
 
@@ -318,6 +331,10 @@ function bosRapor(paraBirimi: Currency): ParaBirimiRaporu {
     tazminatGeliri: 0,
     alimIadesiAdedi: 0,
     alimIadesiTutari: 0,
+    tedarikciIadesiAdedi: 0,
+    tedarikciIadesiTutari: 0,
+    tedarikciIadeFarki: 0,
+    tedarikciIadeFarkiBilinmeyen: 0,
     tazminatKalemleri: [],
     gercekNet: 0,
     satisBasinaOrtGider: null,
@@ -484,6 +501,15 @@ export function raporHesapla(
     if (!pencerede(pencere, tz.tarih)) continue;
 
     const b = blok(tz.paraBirimi);
+    /* K386: tedarikçiye iade — gelir de alım iadesi de değil; yalnız FARK.
+       Tazminat kalemleri listesine GİRMEZ: o kutu `/tazminat`a götürür. */
+    if (tz.tedarikciIadesi) {
+      b.tedarikciIadesiAdedi++;
+      b.tedarikciIadesiTutari += tz.tutar;
+      if (tz.tedarikciIadesi.fark === null) b.tedarikciIadeFarkiBilinmeyen++;
+      else b.tedarikciIadeFarki += tz.tedarikciIadesi.fark;
+      continue;
+    }
     b.tazminatKalemleri.push(tz);
     /* K305: alım iadesi gelir DEĞİL — ayrı sayılır, GERÇEK NET'e girmez. */
     if (tz.alimIadesi) {
@@ -520,7 +546,7 @@ export function raporHesapla(
     b.duzeltmeZarari = b.fireZarari;
     b.veriDuzeltmeEtkisi = b.fireKazanci + b.sayimKazanci - b.sayimZarari;
     b.gercekNet =
-      b.brutNet2 - b.giderNetDusen - b.duzeltmeZarari + b.tazminatGeliri;
+      b.brutNet2 - b.giderNetDusen - b.duzeltmeZarari + b.tazminatGeliri + b.tedarikciIadeFarki;
 
     b.hesaplanamayanDurumlar = [...durumSayaci.get(paraBirimi)!]
       .map(([durum, adet]) => ({ durum, adet }))

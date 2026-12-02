@@ -21,6 +21,16 @@ import {
   talepTutariniCoz,
 } from "@/lib/tazminat";
 import { IADE_GECERLI } from "@/lib/iade-geri-alma";
+import { TEDARIKCI_IADESI_KOSULU } from "@/lib/tedarikci-iadesi";
+
+/**
+ * K386 — TEDARİKÇİYE İADE bu ekrandan YÖNETİLMEZ. Durumunu buradan değiştirmek
+ * stoğu geri getirmeden «reddedildi» yazar ya da dönen tutarı sormadan kapatır.
+ * Ekran o kayıtları zaten listelemiyor; sunucu ekrana güvenmez.
+ */
+async function tedarikciIadesiMi(id: string): Promise<boolean> {
+  return (await prisma.compensation.count({ where: { id, ...TEDARIKCI_IADESI_KOSULU } })) > 0;
+}
 
 export type TazminatDurumu = {
   hatalar?: string[];
@@ -311,6 +321,7 @@ export async function tazminatDurumDegistir(
 
   const kayit = await prisma.compensation.findUnique({ where: { id } });
   if (!kayit) return { hatalar: [t("bulunamadi")] };
+  if (await tedarikciIadesiMi(id)) return { hatalar: [t("tedarikciIadesiBuradaDegil")] };
 
   await prisma.compensation.update({
     where: { id },
@@ -384,6 +395,7 @@ export async function tazminatTahsilGunuKaydet(
       select: { status: true, amount: true, currency: true, occurredAt: true },
     });
     if (!kayit) return { hatalar: [t("bulunamadi")] };
+    if (await tedarikciIadesiMi(id)) return { hatalar: [t("tedarikciIadesiBuradaDegil")] };
     if (kayit.status !== "SETTLED") return { hatalar: [t("tahsilGunuYalnizKapanan")] };
     if (gun.getTime() < gunDegeri(isTakvimGunu(kayit.occurredAt)).getTime()) {
       return { hatalar: [t("tahsilGunuTalepOncesi")] };

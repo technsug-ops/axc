@@ -46,6 +46,8 @@ export const MENU_ADRESLERI: Record<string, string> = {
   ortaklik: "/ortaklik",
   hakedis: "/hakedis",
   tazminat: "/tazminat",
+  /** K386 — stoktaki malın alındığı yere iadesi (satış iadesiyle karışmaz). */
+  tedarikciIadeleri: "/tedarikci-iadeleri",
   nakitTakvimi: "/nakit-takvimi",
   gunlukOzet: "/ozet",
   rapor: "/rapor",
@@ -199,6 +201,7 @@ export const MENU_KATALOGU: KatalogOgesi[] = [
   { anahtar: "ortaklik", varsayilanGrup: "grupPara" },
   { anahtar: "hakedis", varsayilanGrup: "grupPara" },
   { anahtar: "tazminat", varsayilanGrup: "grupPara" },
+  { anahtar: "tedarikciIadeleri", varsayilanGrup: "grupPara" },
   { anahtar: "nakitTakvimi", varsayilanGrup: "grupPara" },
   { anahtar: "gunlukOzet", varsayilanGrup: "grupPara" },
   { anahtar: "rapor", varsayilanGrup: "grupPara" },

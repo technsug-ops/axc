@@ -27,6 +27,7 @@ import { TahsilGunuAlani } from "./tahsil-gunu-alani";
 import { TalepFormu, type HasarKalemi, type KarsiTarafSecenegi } from "./talep-formu";
 import { KarsiTarafAlani } from "./karsi-taraf-alani";
 import { IADE_GECERLI } from "@/lib/iade-geri-alma";
+import { TAZMINAT_KOSULU } from "@/lib/tedarikci-iadesi";
 
 export const dynamic = "force-dynamic";
 
@@ -44,6 +45,8 @@ export default async function TazminatSayfasi({ searchParams }: { searchParams: 
 
   const [talepler, hasarliKalemler, hasarliIadeler] = await Promise.all([
     prisma.compensation.findMany({
+      /* K386: tedarikçiye iadeler kendi ekranında (`/tedarikci-iadeleri`) — burada değil. */
+      where: TAZMINAT_KOSULU,
       include: {
         supplier: { select: { name: true } },
         carrier: { select: { name: true } },
