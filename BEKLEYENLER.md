@@ -365,6 +365,15 @@ yenilenir, eski bağlantılar düşer; K359'da aynı hamle hatayı sıfıra indi
 · **EKSİK:** düşen sayfa kopyasının **kendi çıkış IP'si** bilinmiyor (teşhis bağlanamayınca `kaynak` boş). KAS'a sorulacak soru tam
   bu IP'yi ister. ⚠ Tek tuhaflık: bir teşhis `sureMs 282196` yazdı (5,5 sn yarışa rağmen) — kopyanın istekler arası dondurulması
   zamanlayıcıyı uzatmış olabilir; ÖLÇÜLMEDİ.
+· **→ EKLENDİ 02.12 (kullanıcı «yap», `gelistirme`, YAYIN BEKLİYOR):** bağlantı kurulamayınca teşhis kopyanın çıkış adresini
+  AWS yankı ucundan sorar (`checkip.amazonaws.com`, GET, ≤ 2 sn; satıra `cikisIp` / `cikisIpHata`). Bedel düşmüş isteğe ≤ ~7,5 sn.
+  Yankı adresinin KAS'ın gördüğü adresle AYNI olduğu varsayılmadı: sıcak uç kopya başına BİR KEZ
+  `[sicak] çıkış adresi denetimi: KAS'ın gördüğü X · yankı ucu Y → AYNI/FARKLI/ÖLÇÜLEMEDİ` yazar. Yerel deneme: kara delik →
+  ZAMAN_ASIMI + `cikisIp` dolu. Bekçi `cron-yollari:dogrula` 63 → **68** · mutasyon 19 → **23** (zararsız YEŞİL · teşhis çağrısı
+  kalkınca · sıcak denetim çağrısı kalkınca · «bir kez» kapısı kalkınca KIRMIZI).
+  **Halil:** ⑥ Ben: yayından sonra günlükte `çıkış adresi denetimi … → AYNI` satırları (FARKLI çıkarsa yankı adresi KAS'a
+  verilemez, yöntem değişir). ⑦ Kullanıcı: sonraki kesintide yine SAAT; ben teşhis satırlarındaki `cikisIp`leri toplayıp
+  All-Inkl'e «şu saatte şu adreslerden 3306'ya gelen SYN'e cevap yok» sorusunu hazırlarım.
 
 **Halil test listesi (yayından sonra; çoğu benim okuyacağım günlük satırları):**
 ① Ben: yayından 10 dk sonra Vercel günlüğünde `[sicak] bağlantı N/25 kaynak IP` satırı dakikada bir var mı; N sakin anda 9–15 beklenir.

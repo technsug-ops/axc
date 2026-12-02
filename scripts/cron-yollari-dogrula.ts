@@ -4,7 +4,7 @@ import { kaynakOku } from "./kaynak-oku";
 import { ARKA_PLAN_HAVUZU, havuzluAdres, SAYFA_HAVUZU_BOYUTU, SICAK_TUTULAN_BAGLANTI, uygulamaHavuzu } from "../src/lib/veritabani-adresi";
 import { BOSLUK_ESIGI_MS, erisimBoslugu, erisimBosluguCoz, kotaYakinMi } from "../src/lib/veritabani-erisim";
 import { havuzTakildiMi, ONARIM_ARALIGI_MS, onarimYapilsinMi } from "../src/lib/havuz-onarimi";
-import { ASILI_PAYI_MS, BAGLANTI_SAYIM_SORGUSU, kaynakIp, parolasiz, TESHIS_ZAMAN_ASIMI_MS, teshisSinifi } from "../src/lib/baglanti-teshisi";
+import { ASILI_PAYI_MS, BAGLANTI_SAYIM_SORGUSU, CIKIS_IP_ADRESI, CIKIS_IP_ZAMAN_ASIMI_MS, cikisIpCoz, kaynakIp, parolasiz, TESHIS_ZAMAN_ASIMI_MS, teshisSinifi } from "../src/lib/baglanti-teshisi";
 
 /**
  * ============================================================================
@@ -182,6 +182,17 @@ console.log("\n4) SICAK TUTMA UCU (K332)");
     kotaYakinMi(22, 25, 3) && kotaYakinMi(25, 25, 3) && !kotaYakinMi(21, 25, 3) && !kotaYakinMi(null, 25, 3) && !kotaYakinMi(22, null, 3) && !kotaYakinMi(5, 0, 3));
   kontrol("  kaynak IP DEĞERLE: «1.2.3.4:5678» → «1.2.3.4» · boş/sayı → null",
     kaynakIp("1.2.3.4:5678") === "1.2.3.4" && kaynakIp("") === null && kaynakIp(null) === null && kaynakIp(42) === null);
+  /* ⭐ K381-② (02.12.2026) — ÇIKIŞ ADRESİ DENETİMİ. Teşhisin yankı ucundan aldığı adresin KAS'ın
+     gördüğüyle aynı olduğu varsayılmaz; kopya başına BİR KEZ yan yana yazılır. İki yön: çağrı
+     kalkarsa kırmızı (yanlış susma) · «bir kez» kapısı kalkarsa her dakika dış istek (fazladan). */
+  kontrol("  K381-② çıkış adresi: sayım satırından hemen sonra denetim çağrılıyor",
+    /console\.log\(`\[sicak\] bağlantı [^\n]*\n\s*await cikisDenetle\(olcum\?\.kaynak \?\? null\);/.test(kod));
+  kontrol("  ...kopya başına BİR KEZ (kapı + işaret aynı desende) ve sonuç günlüğe AYNI/FARKLI/ÖLÇÜLEMEDİ",
+    /if \(cikisDenetlendi \|\| kaynak === null\) return;\s*cikisDenetlendi = true;\s*const \{ cikisIp, cikisIpHata \} = await cikisIpSor\(\);/.test(kod)
+      && /cikisIp === null \? `ÖLÇÜLEMEDİ[^\n]*: cikisIp === kaynak \? "AYNI" : "FARKLI";\s*console\.log\(`\[sicak\] çıkış adresi denetimi:/.test(kod));
+  kontrol("  çıkış adresi DEĞERLE: «1.2.3.4⏎» → «1.2.3.4» · 256 / harf / IPv6 / boş / sayı → null (uydurma yok)",
+    cikisIpCoz("1.2.3.4\n") === "1.2.3.4" && cikisIpCoz(" 63.176.150.101 ") === "63.176.150.101" && cikisIpCoz("1.2.3.256") === null
+      && cikisIpCoz("a.b.c.d") === null && cikisIpCoz("2001:db8::1") === null && cikisIpCoz("") === null && cikisIpCoz(42) === null);
 }
 
 /* ═══ 5) ARKA PLAN HAVUZU (K332, 13.10.2026) ═══
@@ -252,7 +263,18 @@ console.log("\n5) ARKA PLAN HAVUZU (K332)");
     parolasiz("baglanti mysql://u:gizli123@h:3306/db kurulamadi: gizli123 yanlis", "gizli123") === "baglanti mysql://***@h:3306/db kurulamadi: *** yanlis"
       && parolasiz("duz metin", "") === "duz metin");
   kontrol("  ...teşhis süresi + yarış payı havuz sabrının ALTINDA (düşmüş isteğe eklenen bedel sınırlı)",
-    TESHIS_ZAMAN_ASIMI_MS + ASILI_PAYI_MS < Number(once.acquireTimeout) && TESHIS_ZAMAN_ASIMI_MS <= Number(once.connectTimeout));
+    TESHIS_ZAMAN_ASIMI_MS + ASILI_PAYI_MS + CIKIS_IP_ZAMAN_ASIMI_MS < Number(once.acquireTimeout) && TESHIS_ZAMAN_ASIMI_MS <= Number(once.connectTimeout));
+  /* ⭐ K381-② (02.12.2026): 02.12 kesintisinde 52/52 ZAMAN_ASIMI ve `kaynak` boş — bağlanamayan kopyanın
+     adresi yoktu. Bağlantı KURULAMAYINCA çıkış adresi sorulur; koşul + çağrı aynı desende. Adres AWS'nin
+     yankı ucu (kullanıcı verisi gitmez), istek GET ve süreli. */
+  {
+    const tk = yorumsuz("src/lib/baglanti-teshisi.ts");
+    kontrol("  K381-② bağlantı kurulamayınca çıkış adresi sorulur (BAGLANDI'da sorulmaz)",
+      /if \(sonuc\.sinif === "BAGLANDI"\) return sonuc;\s*return \{ \.\.\.sonuc, \.\.\.\(await cikisIpSor\(\)\) \};/.test(tk));
+    kontrol("  ...yankı ucu AWS checkip, GET, süreli, önbelleksiz",
+      CIKIS_IP_ADRESI === "https://checkip.amazonaws.com/"
+        && /await fetch\(CIKIS_IP_ADRESI, \{ method: "GET", cache: "no-store", signal: AbortSignal\.timeout\(zamanAsimiMs\) \}\);/.test(tk));
+  }
   /* KOTA BÜTÇESİ — boştaki her kopya `minimumIdle` kadar bağlantı tutar; 25'lik kotaya kaç
      boş kopya sığar? 20'nin altına düşerse (ör. biri yine 5 yaparsa) kırmızı. */
   const KOTA = 25;

@@ -34,6 +34,7 @@ const VERITABANI_ADRESI = "src/lib/veritabani-adresi.ts";
 const SICAK_ROTA = "src/app/api/cron/sicak/route.ts";
 const VERITABANI_ERISIM = "src/lib/veritabani-erisim.ts";
 const PRISMA = "src/lib/prisma.ts";
+const TESHIS = "src/lib/baglanti-teshisi.ts";
 
 type Mutasyon = {
   ad: string;
@@ -191,6 +192,43 @@ const MUTASYONLAR: Mutasyon[] = [
     bul: '  const teshis = await tekBaglantiTeshisi(process.env.DATABASE_URL);\n  console.error("[prisma] tek bağlantı teşhisi:", JSON.stringify(teshis));\n',
     koy: "",
     bozdugu: "havuz takildiginda sebep yine yazilmaz - 18-20.11 korlugu aynen surer",
+  },
+  /* K381-② (02.12.2026): çıkış adresi — bu iki dosyayı mutasyona uğratan başka harness YOK (yukarıdaki ölçüm). */
+  {
+    ad: "ZARARSIZ - cikis adresi yorumu degisti (harness saglamasi)",
+    yon: "ZARARSIZ",
+    bekci: "cron-yollari:dogrula",
+    dosya: TESHIS,
+    bul: "/** Çıkış adresini sorar; düşerse NEDENİYLE döner, fırlatmaz. */",
+    koy: "/** Çıkış adresini sorar; düşerse nedeniyle döner, fırlatmaz (yorum). */",
+    bozdugu: "-",
+  },
+  {
+    ad: "BAGLANAMAYINCA CIKIS ADRESI SORULMUYOR",
+    yon: "KALDIRAN",
+    bekci: "cron-yollari:dogrula",
+    dosya: TESHIS,
+    bul: "  return { ...sonuc, ...(await cikisIpSor()) };",
+    koy: "  return sonuc;",
+    bozdugu: "02.12 korlugu surer - bağlanamayan kopyanin adresi yine bilinmez, All-Inkl'e soru kurulamaz",
+  },
+  {
+    ad: "SICAK UCU CIKIS DENETIMINI HER DAKIKA YAPIYOR (bir kez kapisi kalkti)",
+    yon: "FAZLADAN",
+    bekci: "cron-yollari:dogrula",
+    dosya: SICAK_ROTA,
+    bul: "  cikisDenetlendi = true;\n",
+    koy: "",
+    bozdugu: "her dakika dis istek + gunluk satiri - yanki ucuna gunde 1440 istek",
+  },
+  {
+    ad: "SICAK UCU CIKIS DENETIMINI CAGIRMIYOR",
+    yon: "KALDIRAN",
+    bekci: "cron-yollari:dogrula",
+    dosya: SICAK_ROTA,
+    bul: "    await cikisDenetle(olcum?.kaynak ?? null);\n",
+    koy: "",
+    bozdugu: "yanki adresinin KAS'in gordugu adresle ayni oldugu hic olculmez - All-Inkl'e yanlis adres verilebilir",
   },
   {
     ad: "TY ROTASI ATLANDI'DA YINE 200 DONUYOR",

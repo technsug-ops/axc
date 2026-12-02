@@ -100,7 +100,8 @@ async function istemciyiYenile(bozuk: PrismaClient): Promise<void> {
   /*
    * K381 (20.11.2026) — SEBEP SÜRÜCÜDEN DEĞİL SUNUCUDAN SORULUR. Havuzun hata metni ret ile
    * kara deliği AYIRMIYOR (yerel deneyle ölçüldü; gerekçe `lib/baglanti-teshisi.ts`). Bu kapı
-   * 30 sn'de bir açılır; tek bağlantı denenir, ham cevap günlüğe. Bedeli: düşmüş isteğe ≤ ~5,5 sn.
+   * 30 sn'de bir açılır; tek bağlantı denenir, ham cevap günlüğe. Bedeli: düşmüş isteğe ≤ ~7,5 sn
+   * (K381-② 02.12: bağlanamayınca kopyanın çıkış adresi de sorulur, en çok 2 sn).
    */
   console.error("[prisma] havuz takıldı (pool timeout · active=0 idle=0) — istemci yenileniyor");
   const teshis = await tekBaglantiTeshisi(process.env.DATABASE_URL);

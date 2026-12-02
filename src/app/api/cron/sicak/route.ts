@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { SAYFA_HAVUZU_BOYUTU, SICAK_TUTULAN_BAGLANTI } from "@/lib/veritabani-adresi";
 import { ERISIM_BOSLUGU_EYLEMI, erisimBoslugu, KOTA_YAKIN_EYLEMI, kotaYakinMi, SON_ERISIM_ANAHTARI } from "@/lib/veritabani-erisim";
-import { BAGLANTI_SAYIM_SORGUSU, kaynakIp } from "@/lib/baglanti-teshisi";
+import { BAGLANTI_SAYIM_SORGUSU, cikisIpSor, kaynakIp } from "@/lib/baglanti-teshisi";
 import { izYaz } from "@/lib/iz";
 
 /**
@@ -51,6 +51,17 @@ async function kotaOku(): Promise<number | null> {
     return null;
   }
 }
+/* K381-② (02.12.2026) — ÇIKIŞ ADRESİ DENETİMİ. Teşhis, bağlanamayan kopyanın adresini HTTP yankı
+   ucundan soruyor; bunun KAS'ın gördüğü adresle AYNI olduğu varsayılmaz, ölçülür: kopya başına
+   BİR KEZ (kaynak ölçülebildiği ilk yoklamada) ikisi yan yana yazılır. Sonuç cevabı değiştirmez. */
+let cikisDenetlendi = false;
+async function cikisDenetle(kaynak: string | null): Promise<void> {
+  if (cikisDenetlendi || kaynak === null) return;
+  cikisDenetlendi = true;
+  const { cikisIp, cikisIpHata } = await cikisIpSor();
+  const hukum = cikisIp === null ? `ÖLÇÜLEMEDİ (${cikisIpHata ?? "?"})` : cikisIp === kaynak ? "AYNI" : "FARKLI";
+  console.log(`[sicak] çıkış adresi denetimi: KAS'ın gördüğü ${kaynak} · yankı ucu ${cikisIp ?? "?"} → ${hukum}`);
+}
 async function baglantiSay(): Promise<{ n: number; kaynak: string | null } | null> {
   try {
     const r = (await prisma.$queryRawUnsafe(BAGLANTI_SAYIM_SORGUSU)) as Array<{ n: bigint | number; kaynak: string | null }>;
@@ -85,6 +96,7 @@ export async function GET(istek: NextRequest) {
     const kota = await kotaOku();
     const olcum = await baglantiSay();
     console.log(`[sicak] bağlantı ${olcum?.n ?? "?"}/${kota ?? "?"} kaynak ${olcum?.kaynak ?? "?"}`);
+    await cikisDenetle(olcum?.kaynak ?? null);
     if (kotaYakinMi(olcum?.n ?? null, kota, SAYFA_HAVUZU_BOYUTU)) {
       await izYaz({ action: KOTA_YAKIN_EYLEMI, targetType: "VERITABANI", detail: JSON.stringify({ n: olcum?.n ?? null, kota, kaynak: olcum?.kaynak ?? null, an: new Date().toISOString() }), userId: null });
     }

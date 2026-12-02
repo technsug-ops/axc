@@ -27,7 +27,8 @@
  *
  *  ⚠ ÖLÇÜLEN KAYNAĞI TÜKETİR: tek bağlantı, tek sorgu, kapatılır. Bu yüzden yalnız K359
  *  kapısından geçince koşar (kopya başına en çok 30 sn'de bir). Bedeli: zaten düşmüş isteğe
- *  en çok ~5,5 sn eklenir (`TESHIS_ZAMAN_ASIMI_MS` + `ASILI_PAYI_MS` < havuz sabrı 20 sn).
+ *  en çok ~7,5 sn eklenir (`TESHIS_ZAMAN_ASIMI_MS` + `ASILI_PAYI_MS` + `CIKIS_IP_ZAMAN_ASIMI_MS`
+ *  < havuz sabrı 20 sn; çıkış adresi yalnız bağlantı kurulamayınca sorulur — K381-②).
  *  ⛔ PAROLA YAZILMAZ: adres parçalanır, mesajdaki adres ve parola maskelenir.
  *  ⛔ HİÇBİR ŞEY YAZMAZ: `information_schema` okuması yalnız.
  * ============================================================================
@@ -57,6 +58,11 @@ export type TeshisSonucu = {
   bizimBaglanti: number | null;
   /** BAĞLANDI ise: KAS'ın bu kopya için gördüğü kaynak IP. */
   kaynak: string | null;
+  /** K381-② (02.12.2026): bu kopyanın İNTERNETE çıktığı adres (AWS yankı ucundan). Bağlantı
+      KURULAMAYINCA `kaynak` boş kalır; All-Inkl'e sorulacak soru tam bu adresi ister. */
+  cikisIp: string | null;
+  /** Çıkış adresi sorulamadıysa NİYE (ölçemedim ≠ adres yok). */
+  cikisIpHata: string | null;
 };
 
 /** Sürücüye verilen deneme süresi; havuz sabrının (20 sn) çok altında. */
@@ -70,6 +76,37 @@ export const ASILI_PAYI_MS = 500;
  */
 export const BAGLANTI_SAYIM_SORGUSU =
   "SELECT COUNT(*) AS n, (SELECT HOST FROM information_schema.PROCESSLIST WHERE ID = CONNECTION_ID()) AS kaynak FROM information_schema.PROCESSLIST";
+
+/**
+ * K381-② (02.12.2026) — ÇIKIŞ ADRESİ. 02.12 kesintisinde 52/52 teşhis ZAMAN_ASIMI dedi ve `kaynak`
+ * boş kaldı: bağlanamayan kopyanın hangi adresten denediği bilinmiyor. Vercel fra1 AWS üstünde;
+ * adres AWS'nin kendi yankı ucundan sorulur (gövde yalnız tek satır IP; istekte kullanıcı verisi YOK).
+ * ⚠ HTTP çıkışı ile veritabanı çıkışının AYNI adres olduğu VARSAYILMAZ — sıcak tutma ucu kopya başına
+ * bir kez ikisini yan yana yazar (`[sicak] çıkış adresi denetimi`).
+ */
+export const CIKIS_IP_ADRESI = "https://checkip.amazonaws.com/";
+export const CIKIS_IP_ZAMAN_ASIMI_MS = 2000;
+
+/** Saf: yankı gövdesi → IPv4; biçim tutmazsa null (uydurulmaz). */
+export function cikisIpCoz(govde: unknown): string | null {
+  if (typeof govde !== "string") return null;
+  const t = govde.trim();
+  const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(t);
+  if (!m) return null;
+  return m.slice(1).every((x) => Number(x) <= 255) ? t : null;
+}
+
+/** Çıkış adresini sorar; düşerse NEDENİYLE döner, fırlatmaz. */
+export async function cikisIpSor(zamanAsimiMs: number = CIKIS_IP_ZAMAN_ASIMI_MS): Promise<{ cikisIp: string | null; cikisIpHata: string | null }> {
+  try {
+    const r = await fetch(CIKIS_IP_ADRESI, { method: "GET", cache: "no-store", signal: AbortSignal.timeout(zamanAsimiMs) });
+    if (!r.ok) return { cikisIp: null, cikisIpHata: `HTTP ${r.status}` };
+    const ip = cikisIpCoz(await r.text());
+    return ip ? { cikisIp: ip, cikisIpHata: null } : { cikisIp: null, cikisIpHata: "biçim tutmadı" };
+  } catch (e) {
+    return { cikisIp: null, cikisIpHata: String((e as { name?: unknown }).name ?? e).slice(0, 80) };
+  }
+}
 
 /** Saf: «1.2.3.4:56789» → «1.2.3.4»; boş/garip → null. */
 export function kaynakIp(host: unknown): string | null {
@@ -101,7 +138,7 @@ export async function tekBaglantiTeshisi(
   zamanAsimiMs: number = TESHIS_ZAMAN_ASIMI_MS,
 ): Promise<TeshisSonucu> {
   const t0 = Date.now();
-  const bos = { kod: null, errno: null, mesaj: null, bizimBaglanti: null, kaynak: null } as const;
+  const bos = { kod: null, errno: null, mesaj: null, bizimBaglanti: null, kaynak: null, cikisIp: null, cikisIpHata: null } as const;
   if (!adres) return { sinif: "ATLANDI", sureMs: 0, ...bos, mesaj: "DATABASE_URL yok" };
   let u: URL;
   try {
@@ -143,6 +180,8 @@ export async function tekBaglantiTeshisi(
         mesaj: parolasiz(String(h.message ?? e), parola).slice(0, 200),
         bizimBaglanti: null,
         kaynak: null,
+        cikisIp: null,
+        cikisIpHata: null,
       };
     } finally {
       if (c) void c.end().catch(() => {});
@@ -156,9 +195,13 @@ export async function tekBaglantiTeshisi(
       zamanAsimiMs + ASILI_PAYI_MS,
     );
   });
+  let sonuc: TeshisSonucu;
   try {
-    return await Promise.race([deneme, yaris]);
+    sonuc = await Promise.race([deneme, yaris]);
   } finally {
     if (zaman) clearTimeout(zaman);
   }
+  /* K381-②: bağlantı KURULAMADIYSA çıkış adresi de sorulur (BAGLANDI'da `kaynak` zaten var). */
+  if (sonuc.sinif === "BAGLANDI") return sonuc;
+  return { ...sonuc, ...(await cikisIpSor()) };
 }
