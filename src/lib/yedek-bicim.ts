@@ -157,12 +157,17 @@ export const YEDEK_TABLOLARI = [
   "MuhasebeDonemi",
   // --- günlük özet (K-OZET): hiçbir yabancı anahtarı yok, sırası serbest ---
   "AiOzet",
+  // --- tazminat / tedarikçiye iade (K386): STOK DEFTERİNDEN ÖNCE GELİR.
+  //     `StockMovement.compensationId` iade kaydına bakıyor; sıra ters olsaydı
+  //     tedarikçiye iade hareketi geri yüklenirken hedefini bulamazdı.
+  //     Compensation'ın kendi bağları (Supplier · CargoCarrier · PurchaseItem ·
+  //     ReturnItem · ReturnNotice) hepsi yukarıda. ---
+  "Compensation",
   // --- stok defteri: yukarıdakilerin hepsine bakabilir, KENDİNE de ---
   "StockMovement",
   // --- hakediş ve tazminat ---
   "Settlement",
   "SettlementItem",
-  "Compensation",
   // --- destek talepleri ---
   // EKLERDEN ÖNCE: Attachment polimorfik olarak Talep'e de bağlanabiliyor
   // (`targetType = "Talep"`). Geri yüklemede önce hedef, sonra ek gelmeli;
