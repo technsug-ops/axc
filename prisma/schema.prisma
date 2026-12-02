@@ -261,6 +261,16 @@ enum StockMovementType {
   /// İptali iade diye yazsaydık ekranda "iadeden giriş" görünür, kullanıcı
   /// hiç yaşanmamış bir iade arardı. İki farklı olay aynı görünmemeli.
   SALE_CANCEL_IN
+  /// TEDARİKÇİYE İADE (K386, 02.12.2026) — İŞARETİ quantityDelta BELİRLER:
+  /// eksi = mal alındığı yere geri gönderildi · artı = iade reddedildi ya da
+  /// garantiden tamirli/yeni ürün döndü. Her hareket `compensationId` ile
+  /// iade kaydına bağlıdır.
+  ///
+  /// `ADJUSTMENT` KULLANILMADI: rapor eksi ADJUSTMENT'ı «fire/hasar/kayıp»
+  /// sayıp GERÇEK NET'ten düşüyor. Parası karta dönen mal kayıp değildir;
+  /// kayıp yalnız iade tutarı maliyetin altında kalırsa doğar ve o fark
+  /// ayrı hesaplanır. İki farklı olay aynı görünmemeli.
+  SUPPLIER_RETURN
 }
 
 /// Bir satışın neden iptal edildiği.
@@ -294,6 +304,15 @@ enum SatisIptalSebebi {
 }
 
 /// Tedarikçiden tazminat talebinin hangi aşamada olduğu.
+/// Stoktaki malı alındığı yere iade etme sebebi (K386, kullanıcı listesi 02.12.2026).
+enum SupplierReturnReason {
+  FIYAT_DEGISIMI // fiyat düştü, iade edip yeniden alınacak
+  ARIZA // sonradan fark edilen arıza
+  PARCA_EKSIGI // eksik parça
+  GARANTI // garanti kapsamında
+  DIGER // açıklama zorunlu
+}
+
 enum CompensationStatus {
   OPEN // hasar kaydedildi, talep henüz açılmadı
   CLAIMED // tedarikçiye bildirildi
@@ -952,6 +971,7 @@ model ChannelAccount {
   /// Boşsa o hesabın satışları için beklenen tarih ÜRETİLMEZ — tahmin
   /// edilmiş bir tarih göstermektense boş bırakılır.
   /**
+   * /**
    * /**
    * /**
    * /**
@@ -1788,6 +1808,11 @@ model StockMovement {
 
   note String? @db.Text
 
+  /// TEDARİKÇİYE İADE KAYDI (K386) — yalnız SUPPLIER_RETURN hareketinde dolu.
+  /// Restrict: iade kaydı silinmez (ledger), hareketi sahipsiz bırakamaz.
+  compensationId String?
+  compensation   Compensation? @relation(fields: [compensationId], references: [id], onDelete: Restrict)
+
   createdAt DateTime @default(now())
 
   @@index([variantId, occurredAt])
@@ -1800,6 +1825,7 @@ model StockMovement {
   @@index([adjustmentReasonId])
   @@index([sayimSatiriId])
   @@index([userId])
+  @@index([compensationId])
 }
 
 // ============================================================================
@@ -3031,6 +3057,22 @@ model Compensation {
    */
   returnNoticeId String?
   returnNotice   ReturnNotice? @relation(fields: [returnNoticeId], references: [id], onDelete: SetNull)
+
+  /// TEDARİKÇİYE İADE SEBEBİ (K386) — yalnız stoktaki malın alındığı yere
+  /// iadesinde dolu. Eski tazminat kayıtlarında null kalır; geriye doldurulmaz.
+  /// «Stoktan iade mi» sorusunun ölçütü BU ALAN DEĞİL, bağlı stok hareketidir
+  /// (`stokHareketleri`) — alan yalnız sebebi söyler.
+  supplierReturnReason SupplierReturnReason?
+
+  /// GERÇEKTE DÖNEN TUTAR (K386). `amount` TALEP edilendir ve değişmez;
+  /// tedarikçi kesinti yaparsa dönen para bundan küçük olur. null = talep
+  /// edilen kadar döndü (eski kayıtlar böyle okunur, davranış değişmez).
+  /// Kart borcu ve rapor `settledAmount ?? amount` okur.
+  settledAmount Decimal? @db.Decimal(18, 4)
+
+  /// Bu iadenin stok hareketleri (SUPPLIER_RETURN). Boşsa mal stoğa hiç
+  /// girmemişti (mal kabulde hasarlı) ya da tazminat stokla ilgisizdir.
+  stokHareketleri StockMovement[]
 
   /// Talebe konu adet.
   quantity Int

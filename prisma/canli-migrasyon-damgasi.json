@@ -1,6 +1,6 @@
 {
   "aciklama": "CANLIDA UYGULANMIS MIGRATION LISTESI. Bu dosyayi ELLE DUZENLEMEYIN — npm run canli:migrate basariyla bitince kendisi yazar. deploy-bekci.ts katman B bunu okur.",
-  "guncelleme": "2026-10-30",
+  "guncelleme": "2026-12-02",
   "uygulananlar": [
     "20260808094832_init",
     "20260808133659_alim_kanal_hesabi_taksit",
@@ -86,6 +86,7 @@
     "20261025120000_buybox_istatistigi",
     "20261027120000_buybox_fiyat_kurali",
     "20261028200000_tarife_kalemi_gecerlilik",
-    "20261030120000_alim_hedefi"
+    "20261030120000_alim_hedefi",
+    "20261202120000_tedarikciye_iade"
   ]
 }

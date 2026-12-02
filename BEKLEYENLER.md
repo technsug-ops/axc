@@ -13,6 +13,18 @@
 
 ---
 
+## 🔴 K386 — TEDARİKÇİYE İADE: STOKTAKİ MAL ALINDIĞI YERE, PARA O PARTİNİN KARTINA · 02.12.2026 · [ŞEMA CANLIDA — EKRANLAR YAZILMADI]
+
+**İstek (kullanıcı 02.12.2026):** mal kabulü yapılmış, stokta görünen ürünü fiyat değişimi · sonradan fark edilen arıza · parça eksiği · garanti sebebiyle alındığı yere iade etmek; ücret o ürünü alan karta dönmeli. Bugün yoktu: K305 alım iadesi yalnız mal kabulde HASARLI gelip stoğa hiç girmemiş adedi kapsıyor (`hasarliAdet` tavanı), stoktan düşen hareket yok.
+
+**Kullanıcı kararları (02.12.2026):** ① stok iade kaydı AÇILINCA düşer · ② tedarikçi eksik öderse fark ZARAR (GERÇEK NET'ten düşer) · ③ garantide «ürün geri geldi» seçeneği: aynı maliyetle stoğa döner, karta para dönmez · ④ «reddedildi»: aynı maliyetle stoğa döner · ⑤ **parti SEÇİLİR, iade YALNIZ o partiden düşer** — başka partiye taşmaz; partide yetmiyorsa durur ve kalanı söyler; para o partinin alımının kartına döner.
+
+**Tasarım:** kayıt `Compensation` (K305 kart borcu mekanizması aynen: tahsil günü → alımın kartından düşer). Yeni: `StockMovementType.SUPPLIER_RETURN` (eksi gitti / artı geri geldi — `ADJUSTMENT` değil, çünkü rapor eksi düzeltmeyi FİRE sayıyor) · `StockMovement.compensationId` · `Compensation.supplierReturnReason` · `Compensation.settledAmount` (null = talep kadar döndü; okuyucular `settledAmount ?? amount`). «Stoktan iade mi» ölçütü bağlı hareket — sebep alanı değil.
+
+**Yapıldı:** migration `20261202120000_tedarikciye_iade` canlıda koştu 02.12 (yalnız ekleme; sağlık kontrolü temiz) · etiket «Tedarikçiye iade».
+**Yapılacak:** form (parti seçimi, sayım + dönem kapıları) · kapanış düğmeleri (para döndü / ürün geri geldi / reddedildi) · «Tedarikçiye iadeler» listesi (arama + toplam) · rapor «iade farkı» satırı · kart borcunda `settledAmount` · SUPPLIER_RETURN okuyucularının taranması (tip listesi tutan her süzgeç) · bekçi + mutasyon · Halil test listesi.
+**Ayrı kalem, bu pakette değil:** alış iadesinin KDV dönem raporunda indirilecek KDV'den düşülmesi.
+
 ## 🟡 K385 — PAKET KAMERASI: OKUTUNCA KAYIT, SİPARİŞ NUMARASIYLA VİDEO · 28.11.2026 · [CANLIDA — HALİL TESTİ KISMEN GEÇTİ 29.11; KALAN ADIMLAR BEKLİYOR]
 
 **Kullanıcı 28.11.2026:** _«Sipariş etiketini 1. okuttuğumda kamera kayda başlasın, 2. okuttuğumda kapansın ve sipariş

@@ -66,6 +66,7 @@ const STOK_HAREKET_SIRASI: Record<StockMovementType, null> = {
   ADJUSTMENT: null,
   COUNT_CORRECTION: null,
   SALE_CANCEL_IN: null,
+  SUPPLIER_RETURN: null,
 };
 
 export const STOK_HAREKET_TIPLERI = Object.keys(
@@ -85,6 +86,7 @@ export async function stokHareketEtiketleri(): Promise<
     ADJUSTMENT: tHareket("ADJUSTMENT"),
     COUNT_CORRECTION: tHareket("COUNT_CORRECTION"),
     SALE_CANCEL_IN: tHareket("SALE_CANCEL_IN"),
+    SUPPLIER_RETURN: tHareket("SUPPLIER_RETURN"),
   };
 }
 

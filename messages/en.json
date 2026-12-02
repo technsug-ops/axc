@@ -652,7 +652,8 @@
     "EXCHANGE_OUT": "",
     "ADJUSTMENT": "",
     "COUNT_CORRECTION": "",
-    "SALE_CANCEL_IN": ""
+    "SALE_CANCEL_IN": "",
+    "SUPPLIER_RETURN": ""
   },
   "Stok": {
     "baslik": "",
