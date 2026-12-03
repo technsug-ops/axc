@@ -157,11 +157,11 @@ console.log("\n4) bağ — ekran kullanıcıya ulaşıyor");
   kontrol("tutar grafiği ortalamayı çizer", /deger: k\.ortalamaTutar \}/.test(s) && /noktalar=\{tutarNoktalari\}/.test(s));
   kontrol("sepet grafiği sepeti çizer", /deger: k\.sepet \}/.test(s) && /noktalar=\{sepetNoktalari\}/.test(s));
   kontrol("toplam satırı seri toplamından", /const toplam = seriToplami\(seri\);/.test(s) && /<TableCell>\{t\("toplam"\)\}<\/TableCell>/.test(s));
-  kontrol("sipariş sayısı o kovanın Satışlar listesini açar", /<Link href=\{satisListesi\(k\.bas\)\}/.test(s) && /bitis: gunYazisi\(kovaSonGunu\(kirilim, bas\)\)/.test(s));
+  kontrol("sipariş sayısı o kovanın Satışlar listesini açar", /<Baglanti href=\{satisListesi\(k\.bas\)\}>/.test(s) && /bitis: gunYazisi\(kovaSonGunu\(kirilim, bas\)\)/.test(s));
   const p = yorumsuz(kaynakOku("src/app/panel-bi.tsx"));
   kontrol("panel adresi sabitten kurulur", /suzgecAdresi\(SIPARIS_DEGERI_YOLU, \{\}, \{ kanal: kanal \?\? undefined/.test(p));
   const kutu = p.slice(p.indexOf('etiket={t("aov")}'), p.indexOf('etiket={t("aov")}') + 900);
-  kontrol("panelde ortalama rakamı sayfaya bağlantı", kutu.length > 0 && /<Link href=\{siparisDegeriAdresi\}[^>]*>\s*\{tl\(aov\)\}/.test(kutu), kutu.slice(0, 200));
+  kontrol("panelde ortalama rakamı sayfaya bağlantı", kutu.length > 0 && /<Baglanti href=\{siparisDegeriAdresi\}>\{tl\(aov\)\}<\/Baglanti>/.test(kutu), kutu.slice(0, 200));
   kontrol(
     "panelde sepet satırı sepet varken çizilir (koşul + sonuç tek desende)",
     /\{sepet === null \? null : \(\s*<Link href=\{siparisDegeriAdresi\}[^>]*>\{t\("sepetNotu", \{ adet: bicim\.sayi\(sepet, 2\) \}\)\}<\/Link>/.test(kutu),

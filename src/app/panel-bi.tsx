@@ -16,6 +16,7 @@ import { yetkiBaglami } from "@/lib/yetki";
 import { OnbellekNotu } from "@/components/onbellek-notu";
 import { suzgecAdresi } from "@/lib/suzgec";
 import { SIPARIS_DEGERI_YOLU } from "@/lib/siparis-degeri";
+import { Baglanti } from "@/components/baglanti";
 import type { Currency } from "@/generated/prisma/enums";
 
 /**
@@ -335,9 +336,7 @@ export async function PanelBi({
                 aov === null ? (
                   yok
                 ) : (
-                  <Link href={siparisDegeriAdresi} className="text-primary underline-offset-2 hover:underline">
-                    {tl(aov)}
-                  </Link>
+                  <Baglanti href={siparisDegeriAdresi}>{tl(aov)}</Baglanti>
                 )
               }
               altNot={

@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 
+import { Baglanti } from "@/components/baglanti";
 import Link from "@/components/niyetli-baglanti";
 import { IstatistikKutusu } from "@/components/istatistik-kutusu";
 import { TekSeriliGrafik, type TekNokta } from "@/components/tek-serili-grafik";
@@ -213,9 +214,7 @@ export default async function SiparisDegeriSayfasi({
                   <TableCell className="whitespace-nowrap">{kovaEtiketi(k)}</TableCell>
                   <TableCell className="text-right tabular-nums">
                     {k.siparis > 0 ? (
-                      <Link href={satisListesi(k.bas)} className="text-primary underline-offset-2 hover:underline">
-                        {bicim.sayi(k.siparis)}
-                      </Link>
+                      <Baglanti href={satisListesi(k.bas)}>{bicim.sayi(k.siparis)}</Baglanti>
                     ) : (
                       0
                     )}
