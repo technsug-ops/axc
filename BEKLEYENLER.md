@@ -135,7 +135,7 @@ okutma · 7 dk otomatik kapanma · eksik ürünle 3. okutma uyarısı · mimar o
 
 **YAYIN 27.11.2026 (kullanıcı «yayınla»):** `main` f215a57b → **50836006** (push 173/173) · GitHub durum «Vercel – axc» **success**
 09:47:09Z · `/giris` 200 · `canli:yetki` ✓ (CEO/Sahip 34/34). ⚠ Aynı commit'te «Vercel – bezirga-tanitim» **failure** — YENİ DEĞİL
-(21.11 yayınında da failure); K374'te kaldırılan tanıtım sitesinin Vercel projesi hâlâ depoya bağlı. Kapatılması kullanıcı kararı.
+(21.11 yayınında da failure); K374'te kaldırılan tanıtım sitesinin Vercel projesi hâlâ depoya bağlı. Kapatılması kullanıcı kararı. → **03.12.2026 silindi** (bkz. K374 ②).
 ⚠ Yayın Vercel MCP olmadan doğrulandı (bu oturumda araç yok): kanıt GitHub commit durumu; bezirga.com takma adının bu dağıtıma
 geçtiği AYRICA ölçülmedi.
 
@@ -1354,6 +1354,7 @@ birbirini ezerlerdi (`SIRALI_MUTASYON_GRUP`).
   ⚠ **K373 AYNI YAYINDA GİTTİ** ama hesaplama ekranı oturum arkasında; rakamı
   oturumsuz ölçmek mümkün değil, K373'ün Halil testi ayrıca bekliyor.
 · **② `bezirga-tanitim` VERCEL PROJESİ DURUYOR** (`prj_mP2TqEkyjAYElQO95G9N13EPg6eg`).
+  ✅ **KAPANDI 03.12.2026 — kullanıcı kararı «projeyi sil».** Kimlik doğrulanıp silindi; ölçüldü: `bezirga-tanitim.vercel.app` → **404**, `bezirga.com/info` → **200**, `bezirga.com/giris` → **200**, Vercel'de yalnız `axc` kaldı. Gerekçe: 08.11'den beri her `main` yayınında silinmiş `tanitim` klasörünü arayıp «Error» veriyordu ve eski adres güncellenmeyen vitrini sunuyordu. (Aşağıdaki eski not tarihî kayıt olarak duruyor.)
   Artık gereksiz ama **silme geri alınamaz** — kullanıcı onayı bekliyor. Silinene kadar
   `bezirga-tanitim.vercel.app` eski (statik) vitrini sunmaya devam eder; `tanitim.bezirga.com`
   DNS kaydı hiç eklenmediği için o adres zaten hiç açılmadı.
