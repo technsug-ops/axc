@@ -289,7 +289,8 @@ console.log("\n6) SÖZLÜK — sayfanın ürettiği her anahtar sözlükte dolu"
     const m = sayfa.match(new RegExp(`const ${ad} = \\[([0-9, ]+)\\] as const;`));
     return m ? m[1].split(",").map((x) => Number(x.trim())) : [];
   };
-  const one = dizi("ONE_CIKANLAR");
+  /** Öne çıkanlar görsel taşıyor (`{ n, dosya, en, boy }`) — numaralar nesnelerden okunur. */
+  const one = [...sayfa.matchAll(/\{ n: (\d+), dosya: "[a-z0-9-]+\.jpg"/g)].map((m) => Number(m[1]));
   const adim = dizi("PAKETLEME_ADIMLARI");
   const paket = dizi("PAKETLER");
   const gruplar = [...sayfa.matchAll(/\{ n: (\d+), madde: (\d+) \}/g)].map((m) => ({ n: +m[1], madde: +m[2] }));
@@ -298,7 +299,7 @@ console.log("\n6) SÖZLÜK — sayfanın ürettiği her anahtar sözlükte dolu"
     one.length >= 4 && adim.length >= 5 && paket.length >= 3 && gruplar.length >= 7,
   );
   const anahtarlar: string[] = ["paketHepsi", "paketTeklif", "paketNotu", "menuOneCikanlar", "menuPaketler"];
-  for (const n of one) anahtarlar.push(`one${n}Baslik`, `one${n}Metin`, `one${n}Madde1`, `one${n}Madde2`, `one${n}Madde3`);
+  for (const n of one) anahtarlar.push(`one${n}Baslik`, `one${n}Metin`, `one${n}Madde1`, `one${n}Madde2`, `one${n}Madde3`, `one${n}GorselAlt`);
   for (const n of adim) anahtarlar.push(`paketlemeAdim${n}Baslik`, `paketlemeAdim${n}Metin`);
   for (const n of paket) anahtarlar.push(`paket${n}Ad`, `paket${n}Kime`, ...[1, 2, 3, 4].map((m) => `paket${n}Madde${m}`));
   for (const g of gruplar) {

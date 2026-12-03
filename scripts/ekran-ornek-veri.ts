@@ -7,6 +7,7 @@
  *    ① yerel MySQL: CREATE DATABASE axcali_ekran  ② npx prisma migrate deploy
  *    ③ npm run kullanici:olustur -- ornek@ornek.local "<parola>"  ④ npx tsx prisma/seed.ts
  *    ⑤ npm run ekran:veri  ⑥ sunucu: npx next dev -p 3100  ⑦ EKRAN_PAROLA=… npm run ekran:cek
+ *    ⚠ (K388) ⑦, ⑤'ten sonra 20 dakika içinde koşulur — panelin çekim izi tazeliği.
  * ----------------------------------------------------------------------------
  *  NİYE VAR: kullanıcı «El kitabına ekran görüntüleriyle destek sağla» dedi ve
  *  «örnek veri» seçti. Gerçek defter fotoğraflanmaz (müşteri, kâr, kanal hesabı
@@ -61,7 +62,9 @@ async function main() {
   const r = rastgele(20261021);
   try {
     if ((await prisma.productVariant.count({ where: { sku: { startsWith: "ORN-" } } })) > 0) {
-      console.log("örnek veri zaten var — eklenmedi");
+      console.log("örnek veri zaten var — temel aşama eklenmedi");
+      await k388EkVeri(prisma, new Date());
+      await tazeCekimIzi(prisma);
       return;
     }
     await prisma.company.updateMany({ data: { name: "Örnek Firma" } });
@@ -229,9 +232,233 @@ async function main() {
       console.error("⛔ örnek veri EKSİK — ekranlar boş/yanlış görünür:", JSON.stringify(ozet));
       process.exitCode = 1;
     }
+    await k388EkVeri(prisma, simdi);
+    await tazeCekimIzi(prisma);
   } finally {
     await prisma.$disconnect();
   }
+}
+
+/**
+ * ============================================================================
+ *  K388 EK AŞAMA — VİTRİNİN ÖNE ÇIKAN DÖRT ÖZELLİĞİ İÇİN ÖRNEK VERİ (03.12.2026)
+ * ----------------------------------------------------------------------------
+ *  Kullanıcı 03.12.2026: tanıtım sayfası «eskide kalmış», öne çıkan özellikler
+ *  (buybox · alım rehberi · paket kamerası · ödeme mutabakatı) görselli olsun.
+ *  21.10'daki temel aşama bunların verisini kurmuyordu: ekranlar boş çıkardı.
+ *  · BUYBOX: panelin «Buybox savaşları» kutusu ve geçmiş grafiği veritabanından
+ *    okur (Buybox listesi ekranı kanala ANLIK sorar — örnek veriyle çekilemez,
+ *    gerçek anahtarla çekilirse gerçek ürün sızar; o ekran bilerek çekilmez).
+ *  · ÖDEME: hakediş satırları örnek satışlardan TÜRETİLİR (sipariş tutarı ve
+ *    komisyon satışın kendi kaleminden) — ekrandaki rakam kendi içinde tutarlı.
+ *  · PAKET KAMERASI: video Bezirga'da durmaz, yalnız kayıt programının izi;
+ *    örnek iz aynı biçimde yazılır (`PAKET_VIDEO_DURUM`).
+ *  İkinci koşum zararsız: buybox ölçümü varsa hiçbir şey eklemez.
+ * ============================================================================
+ */
+async function k388EkVeri(prisma: (typeof import("../src/lib/prisma"))["prisma"], simdi: Date) {
+  if ((await prisma.buyboxOlcumu.count()) > 0) {
+    console.log("K388 ek verisi zaten var — eklenmedi");
+    return;
+  }
+  const { DURUM_EYLEMI } = await import("../src/lib/paket-kamera/kayit-durumu");
+
+  /** Örnek mağaza hesapları SATIŞ hesabıdır — buybox ve panel bunu arar. */
+  await prisma.channelAccount.updateMany({ where: { code: { startsWith: "ORN-" } }, data: { satisIcin: true } });
+  const hesaplar = await prisma.channelAccount.findMany({ where: { code: { startsWith: "ORN-" } }, select: { id: true, code: true } });
+  const hesapId = (kod: string) => hesaplar.find((h) => h.code === `ORN-${kod}`)?.id;
+
+  const varyantlar = await prisma.productVariant.findMany({ where: { sku: { startsWith: "ORN-" } }, orderBy: { sku: "asc" }, select: { id: true, sku: true } });
+  const fiyatlar = [2499, 1699, 799.9, 549, 1299, 699, 2999, 949, 1449, 1099, 899, 7999];
+
+  /** İstanbul gününün başı (UTC+3, sabit) — «bugün» değişimleri bu andan sonra düşer. */
+  const ist = new Date(simdi.getTime() + 3 * 3_600_000);
+  const bugunBasi = new Date(Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth(), ist.getUTCDate()) - 3 * 3_600_000);
+
+  /* ── BUYBOX — iki kanal, 48 saat, 3 saatte bir ölçüm; bugün birkaç el değiştirme ── */
+  type D = "BIRINCI" | "KAYBEDILDI" | "GORUNMUYOR";
+  const planlar: Record<string, { ilk: D[]; bugun: { i: number; yeni: D }[] }> = {
+    TRENDYOL: {
+      ilk: ["BIRINCI", "BIRINCI", "BIRINCI", "KAYBEDILDI", "BIRINCI", "BIRINCI", "KAYBEDILDI", "BIRINCI", "BIRINCI", "BIRINCI", "GORUNMUYOR", "BIRINCI"],
+      bugun: [{ i: 3, yeni: "BIRINCI" }, { i: 6, yeni: "BIRINCI" }, { i: 1, yeni: "KAYBEDILDI" }, { i: 8, yeni: "KAYBEDILDI" }, { i: 8, yeni: "BIRINCI" }],
+    },
+    HEPSIBURADA: {
+      ilk: ["BIRINCI", "KAYBEDILDI", "BIRINCI", "BIRINCI", "BIRINCI", "KAYBEDILDI", "BIRINCI", "BIRINCI", "KAYBEDILDI", "BIRINCI", "BIRINCI", "BIRINCI"],
+      bugun: [{ i: 1, yeni: "BIRINCI" }, { i: 5, yeni: "BIRINCI" }, { i: 4, yeni: "KAYBEDILDI" }],
+    },
+  };
+  for (const [kanal, plan] of Object.entries(planlar)) {
+    const hid = hesapId(kanal);
+    if (!hid) continue;
+    const durum: D[] = [...plan.ilk];
+    const ilkAn = new Date(simdi.getTime() - 48 * 3_600_000);
+    const anlar: Date[] = [];
+    for (let t = ilkAn.getTime(); t < simdi.getTime() - 20 * 60_000; t += 3 * 3_600_000) anlar.push(new Date(t));
+    /** Gece yarısından hemen sonra kurulursa bugüne ait ölçüm kalmaz ve kutu «Bugün +0 / −0» der: son ölçüm şimdiye yazılır. */
+    if (anlar[anlar.length - 1]!.getTime() < bugunBasi.getTime()) anlar.push(new Date(simdi.getTime() - 10 * 60_000));
+    /** Bugünkü değişimler, bugünün başından sonraki ölçümlere dağıtılır. */
+    const bugunkuAnlar = anlar.filter((a) => a >= bugunBasi);
+    const sira = bugunkuAnlar.length > 0 ? bugunkuAnlar : [anlar[anlar.length - 1]!];
+    for (const [ai, an] of anlar.entries()) {
+      const degisen: { i: number; onceki: D | null; yeni: D }[] = [];
+      if (ai === 0) plan.ilk.forEach((d, i) => degisen.push({ i, onceki: null, yeni: d }));
+      plan.bugun.forEach((b, bi) => {
+        if (sira[bi % sira.length]!.getTime() === an.getTime()) {
+          degisen.push({ i: b.i, onceki: durum[b.i]!, yeni: b.yeni });
+          durum[b.i] = b.yeni;
+        }
+      });
+      const birinci = durum.filter((d) => d === "BIRINCI").length;
+      const kaybedilen = durum.filter((d) => d === "KAYBEDILDI").length;
+      const olcum = await prisma.buyboxOlcumu.create({
+        data: { channelAccountId: hid, olculduAt: an, incelenen: durum.length, birinci, kaybedilen, gorunmuyor: durum.length - birinci - kaybedilen, sorgulanamadi: 0, rakipli: 8, rakipliBirinci: Math.max(0, birinci - 4) },
+      });
+      for (const d of degisen) {
+        const v = varyantlar[d.i];
+        if (!v) continue;
+        const bizim = fiyatlar[d.i]!;
+        await prisma.buyboxDegisimi.create({
+          data: {
+            olcumId: olcum.id,
+            channelAccountId: hid,
+            variantId: v.id,
+            olculduAt: an,
+            oncekiDurum: d.onceki,
+            yeniDurum: d.yeni,
+            siramiz: d.yeni === "BIRINCI" ? 1 : d.yeni === "KAYBEDILDI" ? 2 : null,
+            bizimFiyatAmount: bizim.toFixed(4),
+            buyboxFiyatAmount: (d.yeni === "BIRINCI" ? bizim : Math.round(bizim * 0.97 * 100) / 100).toFixed(4),
+            currency: "TRY",
+            buyboxSaticisi: d.yeni === "BIRINCI" ? "Örnek Mağaza" : "Rakip Mağaza",
+          },
+        });
+      }
+    }
+  }
+
+  /* ── ÖDEME MUTABAKATI — teslim edilmiş satışlardan hakediş: biri ödendi, biri bekliyor ── */
+  for (const kanal of ["TRENDYOL", "HEPSIBURADA"]) {
+    const hid = hesapId(kanal);
+    if (!hid) continue;
+    const satislar = await prisma.sale.findMany({
+      where: { channelAccountId: hid, deliveredAt: { not: null }, iptalTarihi: null },
+      orderBy: { deliveredAt: "asc" },
+      select: { id: true, code: true, deliveredAt: true, items: { select: { quantity: true, unitPriceAmount: true, commissionRate: true } } },
+    });
+    const sinir = new Date(simdi.getTime() - 9 * 86_400_000);
+    for (const [grup, kume] of [
+      ["ODENDI", satislar.filter((s) => s.deliveredAt! < sinir)],
+      ["BEKLIYOR", satislar.filter((s) => s.deliveredAt! >= sinir)],
+    ] as const) {
+      if (kume.length === 0) continue;
+      const odendi = grup === "ODENDI";
+      const odemeGunu = odendi ? new Date(simdi.getTime() - 3 * 86_400_000) : new Date(simdi.getTime() + 6 * 86_400_000);
+      const satirlar: { kod: string; tutar: number; s: (typeof kume)[number] }[] = [];
+      for (const s of kume) {
+        const ciro = s.items.reduce((a, k) => a + Number(k.unitPriceAmount) * k.quantity, 0);
+        const komisyon = s.items.reduce((a, k) => a + (Number(k.unitPriceAmount) * k.quantity * Number(k.commissionRate ?? 0)) / 100, 0);
+        satirlar.push({ kod: "SIPARIS_TUTARI", tutar: ciro, s }, { kod: "KOMISYON", tutar: -Math.round(komisyon * 100) / 100, s });
+        if (kanal === "HEPSIBURADA") satirlar.push({ kod: "HIZMET_BEDELI", tutar: -12.6, s });
+      }
+      const toplam = Math.round(satirlar.reduce((a, x) => a + x.tutar, 0) * 100) / 100;
+      const odeme = await prisma.settlement.create({
+        data: { channelAccountId: hid, code: `ORN-${kanal.slice(0, 2)}-${grup}`, paidAt: odendi ? odemeGunu : null, amount: toplam.toFixed(4), currency: "TRY", sourceFile: "ornek-veri", note: "Örnek veri (K388) — gerçek hakediş değildir" },
+      });
+      await prisma.settlementItem.createMany({
+        data: satirlar.map((x) => ({
+          settlementId: odeme.id,
+          saleId: x.s.id,
+          channelAccountId: hid,
+          externalId: `ORN-${x.s.code}`,
+          rowKey: `ORN-${x.s.code}-${x.kod}`,
+          code: x.kod,
+          orderNo: x.s.code,
+          amount: x.tutar.toFixed(4),
+          currency: "TRY" as const,
+          dueDate: odemeGunu,
+          paidAt: odendi ? odemeGunu : null,
+        })),
+      });
+    }
+  }
+
+  /* ── ALIM REHBERİ — özel gün takvimi + hedef alış fiyatı takibi ── */
+  const gun = (g: number) => {
+    const d = new Date(bugunBasi.getTime() + g * 86_400_000 + 3 * 3_600_000);
+    return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+  };
+  for (const o of [
+    { ad: "Yılbaşı", tur: "SATIS_GUNU" as const, bas: 20, son: 28, aciklama: "Hediye alışverişi — küçük ev aletleri ve kulaklık" },
+    { ad: "Kış İndirimleri", tur: "ALIM_KAMPANYASI" as const, bas: 9, son: 15, aciklama: "Tedarikçi kampanyası — stok için alım dönemi" },
+    { ad: "Sevgililer Günü", tur: "SATIS_GUNU" as const, bas: 63, son: 72, aciklama: "Kişisel bakım ürünleri" },
+  ]) {
+    await prisma.ozelGun.create({ data: { ad: o.ad, tur: o.tur, aciklama: o.aciklama, tarihler: { create: { baslangic: gun(o.bas), bitis: gun(o.son), kaynak: "örnek veri" } } } });
+  }
+  for (const h of [
+    { i: 0, hedef: 1500, ty: 1589, hb: 1612 },
+    { i: 4, hedef: 760, ty: 749, hb: 779, altinda: true },
+    { i: 11, hedef: 5000, ty: 5349, hb: 5299 },
+  ]) {
+    const v = varyantlar[h.i];
+    if (!v) continue;
+    await prisma.alimHedefi.create({
+      data: {
+        variantId: v.id,
+        hedefAmount: h.hedef.toFixed(4),
+        currency: "TRY",
+        sonKontrolAt: new Date(simdi.getTime() - 40 * 60_000),
+        tyFiyatAmount: h.ty.toFixed(4),
+        hbFiyatAmount: h.hb.toFixed(4),
+        ...(h.altinda ? { sonAltindaAt: new Date(simdi.getTime() - 40 * 60_000), sonAltindaAmount: h.ty.toFixed(4), sonAltindaKanal: "TY" } : {}),
+      },
+    });
+  }
+
+  /* ── PAKET KAMERASI — kargoya verilmiş son siparişlere kayıt programının izi ── */
+  const kargolanan = await prisma.sale.findMany({ where: { shippedAt: { not: null }, iptalTarihi: null }, orderBy: { shippedAt: "desc" }, take: 6, select: { id: true, code: true, shippedAt: true } });
+  for (const [i, s] of kargolanan.entries()) {
+    const an = new Date(s.shippedAt!.getTime() - 2 * 3_600_000);
+    const komutId = `orn-${s.code}`;
+    await prisma.auditLog.createMany({
+      data: [
+        { action: DURUM_EYLEMI, targetType: "Sale", targetId: s.id, detail: JSON.stringify({ komutId, durum: "BASLADI" }), createdAt: an },
+        {
+          action: DURUM_EYLEMI,
+          targetType: "Sale",
+          targetId: s.id,
+          detail: JSON.stringify({ komutId, durum: "KAYDEDILDI", dosya: `${s.code}_paketleme.mp4`, sureSn: 70 + i * 13, boyutBayt: 31_000_000 + i * 4_200_000, otomatik: false }),
+          createdAt: new Date(an.getTime() + (70 + i * 13) * 1000),
+        },
+      ],
+    });
+  }
+
+  console.log(
+    "K388 ek verisi kuruldu:",
+    JSON.stringify({
+      buyboxOlcumu: await prisma.buyboxOlcumu.count(),
+      buyboxDegisimi: await prisma.buyboxDegisimi.count(),
+      hakedisSatiri: await prisma.settlementItem.count(),
+      ozelGun: await prisma.ozelGun.count(),
+      alimHedefi: await prisma.alimHedefi.count(),
+      paketVideosu: kargolanan.length,
+    }),
+  );
+}
+
+/**
+ * K388 — SİPARİŞ ÇEKİMİ İZİ, HER KOŞUMDA TAZE. Panel üç kanalın son çekim izine
+ * bakar ve 20 dakikadan eskiyse kırmızı «çekim: hiç iz yok / N dk önce» yazar.
+ * Örnek veritabanında gerçek çekim yoktur; iz yazılmazsa vitrin görselinin
+ * köşesinde sahte bir arıza durur. Bu yüzden `ekran:veri` her koşumda izi şimdiye
+ * yazar ve `ekran:cek` HEMEN ardından koşulur (kurulum sırası dosya başında).
+ */
+async function tazeCekimIzi(prisma: (typeof import("../src/lib/prisma"))["prisma"]) {
+  const { CEKIM_KANALLARI } = await import("../src/lib/panel/ty-cekim-yasi");
+  await prisma.auditLog.createMany({
+    data: CEKIM_KANALLARI.map((k) => ({ action: k.iz, detail: JSON.stringify({ ornekVeri: true }), createdAt: new Date() })),
+  });
+  console.log("sipariş çekimi izi şimdiye yazıldı — görüntüleri 20 dakika içinde çekin");
 }
 
 main().catch((e) => {

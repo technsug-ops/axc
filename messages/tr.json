@@ -6944,7 +6944,11 @@
     "paket3Madde1": "Barkodlu raf, sayım ve yönlendirmeli paketleme",
     "paket3Madde2": "Paket kamerası",
     "paket3Madde3": "Roller ve ekran ekran izin",
-    "paket3Madde4": "İş ortaklığı projeleri"
+    "paket3Madde4": "İş ortaklığı projeleri",
+    "one1GorselAlt": "Paneldeki Buybox savaşları kutusu: Trendyol ve Hepsiburada'da bizde olan, kaybedilen ve görünmeyen ürün sayısı (örnek veri)",
+    "one2GorselAlt": "Alım rehberinde takipteki ürünler: hedef alış fiyatı, Trendyol ve Hepsiburada fiyatı, hedefin altında mı (örnek veri)",
+    "one3GorselAlt": "Sipariş detayında paketleme videosu satırı: dosya adı, tarih, süre ve boyut (örnek veri)",
+    "one4GorselAlt": "Hakediş özeti: bekleyen para, kanal dağılımı, gelecek ve geçmiş ödemeler (örnek veri)"
   },
   "TedarikciIadesi": {
     "baslik": "Tedarikçiye iadeler",

@@ -1518,12 +1518,17 @@ function OzetKutusu({
   return (
     <div className="flex min-w-0 flex-col justify-center gap-1 rounded-lg border p-3">
       <div className={KUTU_ETIKETI}>{etiket}</div>
-      <div
-        className={`text-[clamp(1.125rem,2vw,1.75rem)] leading-tight break-words ${KUTU_RAKAMI} ${
-          durum ? DURUM_YAZISI[durum] : ""
-        }`}
-      >
-        {deger}
+      {/* K388 (03.12.2026): boy PENCEREYE (`2vw`) değil KUTUYA göre — üçlü sıradaki
+          kutu dar kaldığında «₺15.136, / 75» diye iki satıra bölünüyordu
+          (1366 ve 1440'ta ölçüldü). Ölçü kabı sarmalayıcıda, kutu genişliği aynı. */}
+      <div className="@container min-w-0">
+        <div
+          className={`text-[clamp(1.125rem,12cqi,1.75rem)] leading-tight break-words ${KUTU_RAKAMI} ${
+            durum ? DURUM_YAZISI[durum] : ""
+          }`}
+        >
+          {deger}
+        </div>
       </div>
       <div className="text-muted-foreground text-xs">{alt}</div>
     </div>

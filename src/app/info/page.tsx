@@ -91,8 +91,17 @@ const MENU = [
   { hedef: "#kimlere", anahtar: "menuKimlere" },
 ] as const;
 
-/** Öne çıkan dört özellik — kullanıcının seçtiği sırayla (K388). */
-const ONE_CIKANLAR = [1, 2, 3, 4] as const;
+/**
+ * Öne çıkan dört özellik — kullanıcının seçtiği sırayla (K388). Görseller
+ * `npm run ekran:cek` → `VITRIN_EKRANLARI` (kart kenarından kırpılmış, örnek veri).
+ * Boyutlar dosyanın kendisinden ölçüldü — yer kayması olmasın.
+ */
+const ONE_CIKANLAR = [
+  { n: 1, dosya: "vitrin-buybox.jpg", en: 352, boy: 385 },
+  { n: 2, dosya: "vitrin-rehber.jpg", en: 1064, boy: 415 },
+  { n: 3, dosya: "vitrin-paket-kamerasi.jpg", en: 1112, boy: 262 },
+  { n: 4, dosya: "vitrin-odeme.jpg", en: 1112, boy: 840 },
+] as const;
 
 /** Paketleme akışının adımları — `/paketle` ekranının gerçek sırası (K385). */
 const PAKETLEME_ADIMLARI = [1, 2, 3, 4, 5] as const;
@@ -187,9 +196,9 @@ export default async function TanitimSayfasi() {
 
             <div className={stil["kahraman-gorsel"]}>
               <img
-                src="/kitap-ekran/panel.jpg"
-                width={1366}
-                height={820}
+                src="/kitap-ekran/vitrin-panel.jpg"
+                width={1440}
+                height={861}
                 alt={t("kahramanGorselAlt")}
               />
             </div>
@@ -257,17 +266,29 @@ export default async function TanitimSayfasi() {
               <p>{t("oneMetin", { ad })}</p>
             </div>
 
-            <div className={`${stil.izgara} ${stil["izgara-2"]}`}>
-              {ONE_CIKANLAR.map((n) => (
-                <article key={n} className={`${stil.kart} ${stil["one-kart"]}`}>
-                  <span className={stil.sira}>{n}</span>
-                  <h3>{t(`one${n}Baslik`)}</h3>
-                  <p>{t(`one${n}Metin`)}</p>
-                  <ul className={stil.tikli}>
-                    {[1, 2, 3].map((m) => (
-                      <li key={m}>{t(`one${n}Madde${m}`)}</li>
-                    ))}
-                  </ul>
+            {/* Görsel ÜSTTE ve kart genişliğinde, metin altta iki sütun. Dörtlü ızgarada
+                da yan yana dizilişte de geniş ekran görüntüleri küçülüp okunmuyordu
+                (04.12 ölçüldü: rehber tablosu ~%55'e iniyordu). */}
+            <div className={stil["one-liste"]}>
+              {ONE_CIKANLAR.map(({ n, dosya, en, boy }) => (
+                <article key={n} className={stil["one-satir"]}>
+                  {/* İlke #2 — görsel tam boy açılır; tıklanabilir görünür. */}
+                  <a className={stil["one-gorsel"]} href={`/kitap-ekran/${dosya}`} target="_blank" rel="noopener">
+                    <img src={`/kitap-ekran/${dosya}`} width={en} height={boy} alt={t(`one${n}GorselAlt`)} loading="lazy" />
+                    <span className={stil["tam-boy"]}>{t("tamBoy")}</span>
+                  </a>
+                  <div className={stil["one-metin"]}>
+                    <div>
+                      <span className={stil.sira}>{n}</span>
+                      <h3>{t(`one${n}Baslik`)}</h3>
+                      <p>{t(`one${n}Metin`)}</p>
+                    </div>
+                    <ul className={stil.tikli}>
+                      {[1, 2, 3].map((m) => (
+                        <li key={m}>{t(`one${n}Madde${m}`)}</li>
+                      ))}
+                    </ul>
+                  </div>
                 </article>
               ))}
             </div>

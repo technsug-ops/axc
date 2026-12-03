@@ -76,13 +76,19 @@ export function IstatistikKutusu({
       <span className="text-muted-foreground min-w-0 text-[13px] font-medium break-words">
         {etiket}
       </span>
-      <span
-        /* K270 (kullanıcı 25.09.2026: «kartlar ve içindeki yazılar çok büyük»):
-           telefonda rakam bir kademe küçük — yarım genişlikte kutuya sığsın. */
-        className={`min-w-0 font-bold tabular-nums ${bas ? "text-3xl max-sm:text-xl" : "text-2xl max-sm:text-lg"}`}
-      >
-        {cocuk}
-      </span>
+      {/* K388 (03.12.2026): rakam KUTUNUN genişliğine göre küçülür. Sabit boy
+          (`text-3xl`) dar kutuda taşıyordu: panel NET-2 «₺15.054,2» kesik, hakediş
+          «₺15.136, / 75» iki satır — 1366 ve 1440 genişlikte ölçüldü. Ölçü kabı
+          (`@container`) KUTUDA DEĞİL bu sarmalayıcıda: kutu içeriğe göre genişlediği
+          yerleşimde (sm:flex-wrap) genişliğini yine kendi içeriğinden alır.
+          Üst sınır eski boy (3xl / 2xl), alt sınır K270'in telefon boyu (xl / lg). */}
+      <div className="@container min-w-0">
+        <span
+          className={`block min-w-0 font-bold tabular-nums ${bas ? "text-[clamp(1.25rem,11cqi,1.875rem)]" : "text-[clamp(1.125rem,10cqi,1.5rem)]"}`}
+        >
+          {cocuk}
+        </span>
+      </div>
       {rozet ? <span className="flex min-w-0">{rozet}</span> : null}
       {kiyas ? <span className="flex min-w-0">{kiyas}</span> : null}
       {altNot ? <span className="min-w-0 text-xs">{altNot}</span> : null}

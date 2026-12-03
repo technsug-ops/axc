@@ -110,7 +110,8 @@ const MUTASYONLAR: Mutasyon[] = [
     ad: "BASKA KLASORDEN goruntu gosteriliyor (gercek defter sizar)",
     yon: "FAZLADAN",
     dosya: SAYFA,
-    bul: '                src="/kitap-ekran/panel.jpg"',
+    /* K388: ana bölüm görseli `vitrin-panel.jpg` oldu (kart kenarından kırpılmış) — çapa taşındı. */
+    bul: '                src="/kitap-ekran/vitrin-panel.jpg"',
     koy: '                src="/ozel/gercek-panel.jpg"',
     bozdugu:
       "gercek defterin fotografi internete cikar - musteri, tedarikci, SKU ve kar rakami; arama motoru onbellegi yuzunden silmek geri getirmez",
