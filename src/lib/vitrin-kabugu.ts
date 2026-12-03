@@ -19,11 +19,13 @@
  * ============================================================================
  */
 
+import { UYGULAMA } from "@/lib/uygulama";
+
 /** Vitrinin adresi — kapının açık yollar listesi de bu sayfayı taşır. */
 export const VITRIN_YOLU = "/info";
 
-/** Kapının isteğe koyduğu işaret. */
-export const VITRIN_BASLIGI = "x-bezirga-vitrin";
+/** Kapının isteğe koyduğu işaret. Ad tek sabitten (`uygulama-adi:dogrula`). */
+export const VITRIN_BASLIGI = `x-${UYGULAMA.teknikAd}-vitrin`;
 export const VITRIN_DEGERI = "1";
 
 /** Kapı: dışarıdan gelen işareti sil, yalnız vitrin adresinde koy. */

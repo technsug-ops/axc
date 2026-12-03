@@ -296,10 +296,17 @@ async function main() {
     const yorumsuz8 = (k: string) => k.replace(/\{\/\*[\s\S]*?\*\/\}/g, " ").replace(/\/\*[\s\S]*?\*\//g, " ").replace(/(^|[^:"'`])\/\/[^\n]*/g, "$1");
     const duzen = yorumsuz8(kaynakOku("src/app/layout.tsx"));
     kontrol("oturum okumasının hatası YUTULMAZ (`.catch` yok)", !/oturumdakiKullanici\(\)\s*\.catch\(/.test(duzen));
+    /**
+     * ⚠ ÖLÇÜT 03.12.2026'DA GÜNCELLENDİ (K388) — iki satıra `!vitrin` eklendi:
+     * tanıtım sayfası (`/info`) oturumu hiç okumaz ve `/cikis`'e atmaz. Eski
+     * ölçüt koşulun tam hâlini arıyordu ve kırmızı yandı; kod doğruydu, ölçüt
+     * eskimişti. Koruduğu söz AYNI: çerez yoksa veritabanına gidilmez; /cikis
+     * yalnız çerez VAR + oturum GEÇERSİZ iken (vitrin dışında) çalışır.
+     */
     kontrol("  ...çerez yoksa veritabanına gidilmez (giriş ekranı veritabanı kapalıyken de çizilir)",
-      /const kullanici = oturumCerezi \? await oturumdakiKullanici\(\) : null;/.test(duzen));
+      /const kullanici = oturumCerezi && !vitrin \? await oturumdakiKullanici\(\) : null;/.test(duzen));
     kontrol("  .../cikis yalnız çerez VAR + oturum GEÇERSİZ iken", (duzen.match(/redirect\("\/cikis"\)/g) ?? []).length === 1 &&
-      /if \(oturumCerezi && !kullanici\) redirect\("\/cikis"\);/.test(duzen));
+      /if \(oturumCerezi && !kullanici && !vitrin\) redirect\("\/cikis"\);/.test(duzen));
     kosanBolumler.push("veritabani-hatasi");
   }
 
