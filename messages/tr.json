@@ -511,7 +511,8 @@
     "ortaklik": "İş Ortakları",
     "finansman": "Finansman",
     "ozellikler": "Özellikler",
-    "tedarikciIadeleri": "Tedarikçiye iadeler"
+    "tedarikciIadeleri": "Tedarikçiye iadeler",
+    "siparisDegeri": "Sipariş değeri"
   },
   "Ortak": {
     "kapat": "Kapat",
@@ -1338,7 +1339,8 @@
     "bildirimler": "Bildirimler",
     "hedefler": "Hedefler",
     "ozelGunler": "Özel günler",
-    "tedarikciIadeleri": "Tedarikçiye iadeler"
+    "tedarikciIadeleri": "Tedarikçiye iadeler",
+    "siparisDegeri": "Sipariş değeri"
   },
   "GunlukOzet": {
     "baslik": "Günlük Özet",
@@ -6419,7 +6421,8 @@
     "kanalAov": "{tutar} · {siparis} sipariş",
     "odenecekKdv": "Ödenecek KDV",
     "hesaplanmayanCiro": "Kârı hesaplanmayan satış",
-    "abcListeyiAc": "{sinif} sınıfındaki {sayi} ürünü listede aç"
+    "abcListeyiAc": "{sinif} sınıfındaki {sayi} ürünü listede aç",
+    "sepetNotu": "sipariş başına {adet} ürün · gidişat"
   },
   "AnlikBildirim": {
     "baslik": "Bildirimler",
@@ -6923,5 +6926,32 @@
     "PARCA_EKSIGI": "Parça eksiği",
     "GARANTI": "Garanti",
     "DIGER": "Diğer"
+  },
+  "SiparisDegeri": {
+    "baslik": "Sipariş değeri",
+    "aciklama": "Ortalama sipariş tutarı ve bir siparişte kaç ürün olduğu (sepet), zaman içinde nasıl değişiyor. İptal edilen satışlar dahil değil; tutar satış fiyatı üstünden, kesintiler düşülmeden.",
+    "kirilim_GUN": "Gün gün (son 30 gün)",
+    "kirilim_HAFTA": "Hafta hafta (son 12 hafta)",
+    "kirilim_AY": "Ay ay (son 12 ay)",
+    "donem_GUN": "son 30 günün ortalaması",
+    "donem_HAFTA": "son 12 haftanın ortalaması",
+    "donem_AY": "son 12 ayın ortalaması",
+    "tumKanallar": "Tüm kanallar",
+    "ortalamaTutar": "Ortalama sipariş tutarı",
+    "sepet": "Sipariş başına ürün",
+    "sepetNotu": "satılan adet ÷ sipariş sayısı",
+    "siparis": "Sipariş",
+    "ciro": "Ciro",
+    "ciroNotu": "{adet} adet ürün",
+    "adet": "Satılan adet",
+    "grafikTutar": "Ortalama sipariş tutarı",
+    "grafikSepet": "Sipariş başına ürün (sepet)",
+    "bos": "Bu dönemde satış yok.",
+    "tabloBaslik": "Dönem dönem",
+    "donem": "Dönem",
+    "toplam": "Toplam",
+    "yok": "—",
+    "haftaEtiketi": "{bas} – {son}",
+    "notu": "Siparişi olmayan dönemin ortalaması yoktur («—»); grafikte o nokta boş kalır, sıfır çizilmez. Toplam satırı dönemlerin ortalamasının ortalaması değildir: toplam ciro ÷ toplam sipariş. Sipariş sayısına basınca o dönemin satışları açılır."
   }
 }

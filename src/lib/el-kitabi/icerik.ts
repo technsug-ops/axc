@@ -145,6 +145,8 @@ export const MENU_BOLUM: Record<string, string | null> = {
   /** K363 — Ürün analizinin rakamlarından kurulur; anlatımı o bölümün «Alım rehberi» başlığında. */
   alimRehberi: "urunAnalizi",
   buybox: "urunAnalizi",
+  /** K387 — paneldeki «Ortalama sipariş tutarı» kutusundan açılır; anlatımı panel bölümünde. */
+  siparisDegeri: "panel",
   /** K363 Faz 2-b — özel gün takvimi; anlatımı Alım rehberi başlığında («Özel günler» sekmesiyle birlikte). */
   ozelGunler: "urunAnalizi",
   /** İki menü öğesi, tek bölüm: kart tanımı ile kart borcu aynı konudur. */
@@ -746,7 +748,7 @@ ${adimlar([
   },
   {
     ad: "Grafikleri ve analizi inceleyin",
-    ne: "<strong>Ciro ve NET-2</strong> grafiği seçili dönemi gün gün çizer; bir noktaya basınca o aralığın satışları açılır. <strong>Günlük operasyon</strong> mal kabul, satış ve kargo adetlerini (ya da ciroyu, KDV'yi) yan yana çizer. <strong>Paranın dağılımı</strong>, <strong>ABC analizi</strong> ve <strong>Stok verimi</strong> kâr yetkisi olanlara görünür. En altta <strong>Ürün analizi</strong> sekmeleri ve <strong>son 12 ay</strong> grafiği (Ciro ve NET-2 · Envanter · Satış adedi · Ortalama marj · İade oranı · Karşılaştırma) durur.",
+    ne: "<strong>Ciro ve NET-2</strong> grafiği seçili dönemi gün gün çizer; bir noktaya basınca o aralığın satışları açılır. <strong>Günlük operasyon</strong> mal kabul, satış ve kargo adetlerini (ya da ciroyu, KDV'yi) yan yana çizer. <strong>Paranın dağılımı</strong>, <strong>ABC analizi</strong> ve <strong>Stok verimi</strong> kâr yetkisi olanlara görünür. Stok verimindeki <strong>Ortalama sipariş tutarı</strong> rakamına basınca <em>Sipariş değeri</em> sayfası açılır: ortalama sipariş tutarı ve sipariş başına ürün adedi (sepet) gün, hafta ya da ay ay çizgi grafikte görünür; altındaki tabloda her dönemin sipariş sayısına basınca o günlerin satışları açılır. En altta <strong>Ürün analizi</strong> sekmeleri ve <strong>son 12 ay</strong> grafiği (Ciro ve NET-2 · Envanter · Satış adedi · Ortalama marj · İade oranı · Karşılaştırma) durur.",
   },
 ])}
 

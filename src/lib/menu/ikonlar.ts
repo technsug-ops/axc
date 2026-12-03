@@ -1,4 +1,5 @@
 import {
+  ChartLine,
   ShoppingBasket,
   BadgePercent,
   Banknote,
@@ -93,6 +94,7 @@ export const MENU_IKONLARI: Record<string, LucideIcon> = {
   urunAnalizi: ListFilter,
   alimRehberi: ShoppingBasket,
   buybox: Trophy,
+  siparisDegeri: ChartLine,
 
   urunKarti: ScanBarcode,
   kanalSkulari: Tags,

@@ -13,6 +13,25 @@
 
 ---
 
+## 🟡 K387 — SİPARİŞ DEĞERİ: ORTALAMA SİPARİŞ TUTARI VE SEPET GİDİŞATI · 03.12.2026 · [YAZILDI 03.12 — YAYIN VE HALİL TESTİ BEKLİYOR]
+
+**Kullanıcı 03.12.2026:** _«Ortalama sipariş değerini üzerine tıkladığımızda grafik olarak göstersin, değişimlerini görelim. Sepette kaç ürün var onu da görelim.»_ Panelde «Ortalama sipariş tutarı» seçilen dönemin TEK rakamıydı; gidişat ve sepet büyüklüğü yoktu.
+
+**[YAZILDI]** Yeni sayfa `/rapor/siparis-degeri` (menü: Fiyatlandırma ve analiz → «Sipariş değeri»; izin `rapor.gor`, yeni izin YOK). Gün (son 30 gün) · hafta (son 12 hafta, pazartesi başlar) · ay (son 12 ay) sekmeleri + kanal sekmeleri; iki çizgi grafik (ortalama sipariş tutarı · sipariş başına ürün) + dönem dönem tablo ve toplam satırı. Panelde «Ortalama sipariş tutarı» rakamı ve altındaki yeni «sipariş başına N ürün · gidişat» satırı bu sayfayı açar (kanal ve para birimi taşınır). Hesap saf gövdede `src/lib/siparis-degeri.ts`; küme panelle aynı (iptalsiz satış · geçerli kalem · seçili para birimi · kanal). Boş dönem «—» (sıfır çizilmez); toplam = toplam ciro ÷ toplam sipariş (ortalamaların ortalaması DEĞİL). Tablodaki sipariş sayısı o dönemin Satışlar listesini özel aralıkla açar. Bekçi `siparis-degeri:dogrula` 51 kontrol · mutasyon 22/22 (2 zararsız yeşil, 20 bozma kırmızı; ilk turda panel sepet satırının koşulunu öldüren mutasyon KAÇTI, ölçüt koşul+sonuç tek desene daraltıldı).
+
+**Ölçüm (03.12.2026, canlı, salt okuma, ₺, tüm kanallar — aynı gövde):** Kasım 2026 → 572 sipariş · ciro ₺2.497.561,93 · ortalama ₺4.366,37 · 575 adet · sepet 1,01. 02.12.2026 → 17 sipariş · ₺148.725,99 · ortalama ₺8.748,59 · sepet 1,00. Son 12 ay → 4.873 sipariş · sepet 1,02: siparişlerin neredeyse tamamı tek ürünlü. ⚠ Geçmiş günler sonradan düşen sipariş/iptalle oynayabilir — rakam bu ölçüm anının fotoğrafıdır.
+
+**Halil test listesi:**
+① Panel → kâr görünür hesapla gir → «Stok verimi» kartında «Ortalama sipariş tutarı» rakamı mavi/bağlantı görünmeli; altında «N sipariş» ve «sipariş başına X ürün · gidişat» iki satır.
+② Rakama bas → «Sipariş değeri» sayfası açılmalı; üstte «Gün gün (son 30 gün)» seçili.
+③ «Ay ay (son 12 ay)» sekmesine bas → tabloda «Kasım 2026» satırı: Sipariş **572** · Ortalama **₺4.366,37** · Sepet **1,01** · Adet **575** · Ciro **₺2.497.561,93** (yukarıdaki ölçümle birebir; tutmayan tek rakam testi düşürür).
+④ İki grafik de 12 nokta çizmeli; bir noktaya dokununca o ayın adı ve rakamı çıkmalı.
+⑤ «Gün gün» sekmesinde 02.12.2026 satırı: Sipariş **17** · Ortalama **₺8.748,59** · Sepet **1,00**.
+⑥ O satırdaki **17**'ye bas → Satışlar listesi 02.12–02.12 aralığıyla açılmalı ve **17** sipariş göstermeli (o gün iptal yok). ⚠ Kasım satırından açılırsa liste **615** satır gösterir: 43'ü iptal edilmiş, üstü çizili durur ve toplam kutusuna girmez — kutu **572** der (ölçüldü 03.12, canlı).
+⑦ «Hafta hafta» sekmesinde son satırın etiketi «30.11.2026 – 06.12.2026» olmalı (hafta pazartesi başlar).
+⑧ Bir kanal sekmesine (ör. Trendyol) bas → rakamlar yalnız o kanalınki olmalı; toplam satırı da değişmeli.
+⑨ Telefonda: sekmeler yana kaydırılabilmeli, tablo yatay kayabilmeli, grafikler taşmamalı.
+
 ## 🔴 K386 — TEDARİKÇİYE İADE: STOKTAKİ MAL ALINDIĞI YERE, PARA O PARTİNİN KARTINA · 02.12.2026 · [EKRANLAR YAZILDI 03.12 — HALİL TESTİ BEKLİYOR]
 
 **İstek (kullanıcı 02.12.2026):** mal kabulü yapılmış, stokta görünen ürünü fiyat değişimi · sonradan fark edilen arıza · parça eksiği · garanti sebebiyle alındığı yere iade etmek; ücret o ürünü alan karta dönmeli. Bugün yoktu: K305 alım iadesi yalnız mal kabulde HASARLI gelip stoğa hiç girmemiş adedi kapsıyor (`hasarliAdet` tavanı), stoktan düşen hareket yok.

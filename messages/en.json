@@ -511,7 +511,8 @@
     "ortaklik": "",
     "finansman": "",
     "ozellikler": "",
-    "tedarikciIadeleri": ""
+    "tedarikciIadeleri": "",
+    "siparisDegeri": ""
   },
   "Ortak": {
     "kapat": "",
@@ -1338,7 +1339,8 @@
     "bildirimler": "",
     "hedefler": "",
     "ozelGunler": "",
-    "tedarikciIadeleri": ""
+    "tedarikciIadeleri": "",
+    "siparisDegeri": ""
   },
   "GunlukOzet": {
     "baslik": "",
@@ -6419,7 +6421,8 @@
     "kanalAov": "",
     "odenecekKdv": "",
     "hesaplanmayanCiro": "",
-    "abcListeyiAc": ""
+    "abcListeyiAc": "",
+    "sepetNotu": ""
   },
   "AnlikBildirim": {
     "baslik": "",
@@ -6923,5 +6926,32 @@
     "PARCA_EKSIGI": "",
     "GARANTI": "",
     "DIGER": ""
+  },
+  "SiparisDegeri": {
+    "baslik": "",
+    "aciklama": "",
+    "kirilim_GUN": "",
+    "kirilim_HAFTA": "",
+    "kirilim_AY": "",
+    "donem_GUN": "",
+    "donem_HAFTA": "",
+    "donem_AY": "",
+    "tumKanallar": "",
+    "ortalamaTutar": "",
+    "sepet": "",
+    "sepetNotu": "",
+    "siparis": "",
+    "ciro": "",
+    "ciroNotu": "",
+    "adet": "",
+    "grafikTutar": "",
+    "grafikSepet": "",
+    "bos": "",
+    "tabloBaslik": "",
+    "donem": "",
+    "toplam": "",
+    "yok": "",
+    "haftaEtiketi": "",
+    "notu": ""
   }
 }

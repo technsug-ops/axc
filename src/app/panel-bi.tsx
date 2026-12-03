@@ -15,6 +15,7 @@ import { kisaOnbellek, PANEL_ONBELLEK_MS } from "@/lib/kisa-onbellek";
 import { yetkiBaglami } from "@/lib/yetki";
 import { OnbellekNotu } from "@/components/onbellek-notu";
 import { suzgecAdresi } from "@/lib/suzgec";
+import { SIPARIS_DEGERI_YOLU } from "@/lib/siparis-degeri";
 import type { Currency } from "@/generated/prisma/enums";
 
 /**
@@ -127,6 +128,8 @@ export async function PanelBi({
   /* ── Ciro, sipariş, adet — seçili para biriminin kalemleri ── */
   let ciro = 0;
   let siparis = 0;
+  /** K387 — sepet: sipariş başına ürün adedi (bütün siparişler, kârı hesaplanmayan dahil). */
+  let siparisAdedi = 0;
   let net2 = 0;
   let net1 = 0;
   let hesaplanmayanCiro = 0;
@@ -138,6 +141,7 @@ export async function PanelBi({
     const tutar = kalemler.reduce((tp, k) => tp + Number(k.unitPriceAmount) * k.quantity, 0);
     ciro += tutar;
     siparis += 1;
+    siparisAdedi += kalemler.reduce((a, k) => a + k.quantity, 0);
     const kn = s.channelAccount.channel;
     const ko = kanalOzeti.get(kn.code) ?? { ad: kn.name, ciro: 0, siparis: 0 };
     ko.ciro += tutar;
@@ -168,6 +172,9 @@ export async function PanelBi({
   const devir = devirHizi(smm, toplamStokDegeri);
   const gun = stokGunu(toplamStokDegeri, smm, gunSayisi);
   const aov = oranVeyaBos(ciro, siparis);
+  const sepet = oranVeyaBos(siparisAdedi, siparis);
+  /** K387 — rakama basınca gidişat sayfası; kanal ve para birimi taşınır. */
+  const siparisDegeriAdresi = suzgecAdresi(SIPARIS_DEGERI_YOLU, {}, { kanal: kanal ?? undefined, para: para === "TRY" ? undefined : para });
   const adetBasinaNet2 = oranVeyaBos(net2, net2Adet);
 
   const abc = abcSiniflari(abcVerisi.girdiler);
@@ -324,8 +331,23 @@ export async function PanelBi({
             />
             <IstatistikKutusu
               etiket={t("aov")}
-              cocuk={aov === null ? yok : tl(aov)}
-              altNot={<Link href={satisListesi()} className={kaynak}>{t("aovNotu", { siparis })}</Link>}
+              cocuk={
+                aov === null ? (
+                  yok
+                ) : (
+                  <Link href={siparisDegeriAdresi} className="text-primary underline-offset-2 hover:underline">
+                    {tl(aov)}
+                  </Link>
+                )
+              }
+              altNot={
+                <span className="flex flex-col gap-0.5">
+                  <Link href={satisListesi()} className={kaynak}>{t("aovNotu", { siparis })}</Link>
+                  {sepet === null ? null : (
+                    <Link href={siparisDegeriAdresi} className={kaynak}>{t("sepetNotu", { adet: bicim.sayi(sepet, 2) })}</Link>
+                  )}
+                </span>
+              }
             />
             <IstatistikKutusu
               etiket={t("adetBasinaNet2")}

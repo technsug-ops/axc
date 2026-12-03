@@ -57,6 +57,8 @@ export const MENU_ADRESLERI: Record<string, string> = {
   alimRehberi: "/rapor/alim-rehberi",
   /** K363 Faz 3-a — resmî satıcı API'lerinden canlı Buybox durumu. */
   buybox: "/rapor/buybox",
+  /** K387 — ortalama sipariş tutarı ve sepet büyüklüğünün gün/hafta/ay gidişatı. */
+  siparisDegeri: "/rapor/siparis-degeri",
 
   urunKarti: "/kart",
   kanalSkulari: "/kanal-sku",
@@ -189,6 +191,7 @@ export const MENU_KATALOGU: KatalogOgesi[] = [
   { anahtar: "urunAnalizi", varsayilanGrup: "grupFiyatAnaliz" },
   { anahtar: "alimRehberi", varsayilanGrup: "grupFiyatAnaliz" },
   { anahtar: "buybox", varsayilanGrup: "grupFiyatAnaliz" },
+  { anahtar: "siparisDegeri", varsayilanGrup: "grupFiyatAnaliz" },
   { anahtar: "urunKarti", varsayilanGrup: "grupFiyatAnaliz" },
   { anahtar: "simulasyon", varsayilanGrup: "grupFiyatAnaliz" },
   { anahtar: "tarifeHesaplama", varsayilanGrup: "grupFiyatAnaliz" },
