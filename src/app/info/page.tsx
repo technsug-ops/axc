@@ -30,9 +30,22 @@ import stil from "./vitrin.module.css";
  *
  *  ⛔ RAKAMLAR ÖLÇÜLDÜ, uydurulmadı:
  *     11  pazaryeri → prisma/seed.ts → CHANNELS            (06.11.2026)
- *     101 ekran     → find src/app -name page.tsx | wc -l  (06.11.2026)
+ *     104 ekran     → find src/app -name page.tsx | wc -l  (03.12.2026)
  *     57  bölüm     → grep -c el-kitabi/icerik.ts          (06.11.2026)
- *     172 kontrol   → son push bekçi turu, 172/172 yeşil   (08.11.2026)
+ *     172 kontrol   → package.json `:dogrula` betikleri     (03.12.2026)
+ *  ⚠ 03.12.2026 (K388) yeniden ölçüldü: ekran 101 → 104; bölüm ve kontrol
+ *  sayısı aynı çıktı. Pazaryeri 11 (seed CHANNELS) değişmedi.
+ *
+ *  ⛔ ÖNE ÇIKANLAR · TÜM ÖZELLİKLER · PAKETLER (K388, kullanıcı 03.12.2026):
+ *  _«Arayüzü değişti, eskide kalmış info; ayrıca bazı özellikleri öne
+ *  çıkarmamız lazım değil mi»_ · _«diğer özellikleri de görelim, ayrıca
+ *  paketleri de görelim»_. Öne çıkan dördü kullanıcı seçti (buybox · alım
+ *  rehberi · paket kamerası · ödeme mutabakatı). Özellik listesindeki her
+ *  madde canlıda var olan bir ekrana karşılık gelir — tasarım değil.
+ *  ⚠ PAKETLER FİYATSIZ VE KAYITSIZ (kullanıcı kararı): CLAUDE.md «SaaS'a
+ *  özel iş (kayıt, faturalama, plan) AÇILMAZ» der; vitrin yalnız paket
+ *  YAPISINI anlatır, kayıt/ödeme/abonelik yoktur ve sayfa bunu açıkça
+ *  söyler (`paketNotu`). İçerikleri Claude önerdi, kullanıcı onayı bekliyor.
  *  Buraya yeni bir rakam yazan, önce onu ÖLÇER ve kaynağını bu bloğa yazar.
  *
  *  ⚠ İŞ HACMİ RAKAMI BİLEREK YOK (günlük paket, ciro, ürün adedi): gerçek
@@ -47,7 +60,7 @@ import stil from "./vitrin.module.css";
 /** Ölçülen rakamlar — kaynakları yukarıdaki blokta satır satır yazılı. */
 const RAKAMLAR = [
   { deger: "11", anahtar: "sistemRakam1" },
-  { deger: "101", anahtar: "sistemRakam2" },
+  { deger: "104", anahtar: "sistemRakam2" },
   { deger: "57", anahtar: "sistemRakam3" },
   { deger: "172", anahtar: "sistemRakam4" },
 ] as const;
@@ -72,10 +85,31 @@ const TELEFONLAR = [
 const MENU = [
   { hedef: "#biz", anahtar: "menuBiz" },
   { hedef: "#sistem", anahtar: "menuSistem" },
-  { hedef: "#ilkeler", anahtar: "menuIlkeler" },
+  { hedef: "#one-cikanlar", anahtar: "menuOneCikanlar" },
   { hedef: "#ekranlar", anahtar: "menuEkranlar" },
+  { hedef: "#paketler", anahtar: "menuPaketler" },
   { hedef: "#kimlere", anahtar: "menuKimlere" },
 ] as const;
+
+/** Öne çıkan dört özellik — kullanıcının seçtiği sırayla (K388). */
+const ONE_CIKANLAR = [1, 2, 3, 4] as const;
+
+/** Paketleme akışının adımları — `/paketle` ekranının gerçek sırası (K385). */
+const PAKETLEME_ADIMLARI = [1, 2, 3, 4, 5] as const;
+
+/** Özellik grupları ve madde sayıları — her madde canlıdaki bir ekrana karşılık gelir. */
+const OZELLIK_GRUPLARI = [
+  { n: 1, madde: 5 },
+  { n: 2, madde: 5 },
+  { n: 3, madde: 4 },
+  { n: 4, madde: 4 },
+  { n: 5, madde: 4 },
+  { n: 6, madde: 4 },
+  { n: 7, madde: 5 },
+] as const;
+
+/** Paketler — fiyat YOK, teklif e-postayla (bkz. dosya başı). */
+const PAKETLER = [1, 2, 3] as const;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Tanitim");
@@ -214,6 +248,53 @@ export default async function TanitimSayfasi() {
           </div>
         </section>
 
+        {/* ================= ÖNE ÇIKANLAR (K388) ================= */}
+        <section id="one-cikanlar">
+          <div className={stil.kap}>
+            <div className={stil["bolum-basi"]}>
+              <span className={stil.etiket}>{t("oneEtiket")}</span>
+              <h2>{t("oneBaslik")}</h2>
+              <p>{t("oneMetin", { ad })}</p>
+            </div>
+
+            <div className={`${stil.izgara} ${stil["izgara-2"]}`}>
+              {ONE_CIKANLAR.map((n) => (
+                <article key={n} className={`${stil.kart} ${stil["one-kart"]}`}>
+                  <span className={stil.sira}>{n}</span>
+                  <h3>{t(`one${n}Baslik`)}</h3>
+                  <p>{t(`one${n}Metin`)}</p>
+                  <ul className={stil.tikli}>
+                    {[1, 2, 3].map((m) => (
+                      <li key={m}>{t(`one${n}Madde${m}`)}</li>
+                    ))}
+                  </ul>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ================= PAKETLEME AKIŞI (K388) ================= */}
+        <section id="paketleme" className={stil["alt-zemin"]}>
+          <div className={stil.kap}>
+            <div className={stil["bolum-basi"]}>
+              <span className={stil.etiket}>{t("paketlemeEtiket")}</span>
+              <h2>{t("paketlemeBaslik")}</h2>
+              <p>{t("paketlemeMetin")}</p>
+            </div>
+
+            <ol className={stil.adimlar}>
+              {PAKETLEME_ADIMLARI.map((n) => (
+                <li key={n} className={stil.adim}>
+                  <span className={stil.sira}>{n}</span>
+                  <h3>{t(`paketlemeAdim${n}Baslik`)}</h3>
+                  <p>{t(`paketlemeAdim${n}Metin`)}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
         {/* ================= İLKELER ================= */}
         <section id="ilkeler">
           <div className={stil.kap}>
@@ -313,6 +394,65 @@ export default async function TanitimSayfasi() {
                 </figure>
               ))}
             </div>
+          </div>
+        </section>
+
+        {/* ================= TÜM ÖZELLİKLER (K388) ================= */}
+        <section id="ozellikler">
+          <div className={stil.kap}>
+            <div className={stil["bolum-basi"]}>
+              <span className={stil.etiket}>{t("ozelliklerEtiket")}</span>
+              <h2>{t("ozelliklerBaslik")}</h2>
+              <p>{t("ozelliklerMetin")}</p>
+            </div>
+
+            <div className={`${stil.izgara} ${stil["izgara-3"]}`}>
+              {OZELLIK_GRUPLARI.map((g) => (
+                <div key={g.n} className={stil["ozellik-grubu"]}>
+                  <h3>{t(`ozellikGrup${g.n}`)}</h3>
+                  <ul className={stil.tikli}>
+                    {Array.from({ length: g.madde }, (_, i) => i + 1).map((m) => (
+                      <li key={m}>{t(`ozellikGrup${g.n}Madde${m}`)}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ================= PAKETLER (K388) — fiyatsız, kayıtsız ================= */}
+        <section id="paketler" className={stil["alt-zemin"]}>
+          <div className={stil.kap}>
+            <div className={`${stil["bolum-basi"]} ${stil.orta}`}>
+              <span className={stil.etiket}>{t("paketlerEtiket")}</span>
+              <h2>{t("paketlerBaslik")}</h2>
+              <p>{t("paketlerMetin")}</p>
+            </div>
+
+            <div className={`${stil.izgara} ${stil["izgara-3"]}`}>
+              {PAKETLER.map((n) => (
+                <article key={n} className={stil.paket}>
+                  <h3>{t(`paket${n}Ad`)}</h3>
+                  <span className={stil.kime}>{t(`paket${n}Kime`)}</span>
+                  <ul className={stil.tikli}>
+                    {n > 1 ? <li className={stil.onceki}>{t("paketHepsi")}</li> : null}
+                    {[1, 2, 3, 4].map((m) => (
+                      <li key={m}>{t(`paket${n}Madde${m}`)}</li>
+                    ))}
+                  </ul>
+                  <a
+                    className={`${stil.dugme} ${stil["dugme-cizgi"]}`}
+                    href={`mailto:${UYGULAMA.eposta}?subject=${encodeURIComponent(t(`paket${n}Ad`))}`}
+                  >
+                    {t("paketTeklif")}
+                  </a>
+                </article>
+              ))}
+            </div>
+
+            {/* ⛔ KAYIT/ÖDEME YOK BEYANI — elimizde olmayan özellik varmış gibi anlatılmaz. */}
+            <p className={stil["paket-notu"]}>{t("paketNotu", { ad })}</p>
           </div>
         </section>
 

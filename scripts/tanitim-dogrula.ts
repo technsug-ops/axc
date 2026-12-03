@@ -1,6 +1,7 @@
 import { existsSync, readdirSync } from "node:fs";
 
 import { kaynakOku } from "./kaynak-oku";
+import { VITRIN_BASLIGI, VITRIN_DEGERI, VITRIN_YOLU, vitrinIsaretiKoy, vitrinMi } from "../src/lib/vitrin-kabugu";
 
 /**
  * ============================================================================
@@ -36,9 +37,10 @@ const SAYFA = "src/app/info/page.tsx";
 const KAPI = "src/proxy.ts";
 const GORSEL_KLASORU = "public/kitap-ekran";
 const SOZLUK = "messages/tr.json";
+const YERLESIM = "src/app/layout.tsx";
 
 /** Her bölüm koştuğunu KAYDEDER; özet beklenen sayıyla karşılaştırır. */
-const BOLUM_SAYISI = 4;
+const BOLUM_SAYISI = 6;
 const kosanBolumler: string[] = [];
 
 let basarisiz = 0;
@@ -78,9 +80,16 @@ console.log("1) KAPI — sayfa gerçekten herkese açık mı");
    * ⛔ VARSAYILAN KAPALI KALMALI. Liste bir İZİN listesidir; bir gün
    * "hepsini aç" diye tersine çevrilirse bu bekçi görmeli.
    */
+  /**
+   * ⚠ ÖLÇÜT 03.12.2026'DA GÜNCELLENDİ (K388) — eskisi
+   * `return NextResponse.next();` arıyordu. Açık yol artık TEMİZLENMİŞ
+   * başlıklarla geçiyor (vitrin işareti, bkz. 5. bölüm). Kod doğruydu,
+   * ölçüt eskimişti; kapının ÖZÜ (açık yolda erken dönüş, gerisi kapalı)
+   * aynen ölçülüyor.
+   */
   kontrol(
     "kapı hâlâ varsayılan KAPALI (açık değilse giriş istenir)",
-    /if \(acikMi\(yol\)\) return NextResponse\.next\(\);/.test(yorumsuz),
+    /if \(acikMi\(yol\)\) return NextResponse\.next\(\{ request: \{ headers: istekBasliklari \} \}\);/.test(yorumsuz),
   );
   kosanBolumler.push("kapı");
 }
@@ -159,6 +168,19 @@ console.log("\n3) BEYAN — ziyaretçi bunun örnek veri olduğunu OKUYOR");
     Tanitim?: Record<string, string>;
   };
   const t = sozluk.Tanitim ?? {};
+  /**
+   * K388 — PAKETLER FİYATSIZ VE KAYITSIZ. Sitede kayıt/ödeme olmadığı,
+   * paket bölümünün KENDİSİNDE yazar (elimizde olmayan özellik varmış gibi
+   * anlatılmaz). Çapa çizim satırının kendisi.
+   */
+  kontrol(
+    "paket bölümünde «kayıt ya da ödeme yok» notu ÇİZİLİYOR",
+    /<p className=\{stil\["paket-notu"\]\}>\{t\("paketNotu", \{ ad \}\)\}<\/p>/.test(sayfa),
+  );
+  kontrol(
+    "paket notu metni GERÇEKTEN kayıt/ödeme olmadığını söylüyor",
+    (((JSON.parse(kaynakOku(SOZLUK)) as { Tanitim?: Record<string, string> }).Tanitim ?? {}).paketNotu ?? "").includes("kayıt ya da ödeme yok"),
+  );
   kontrol(
     "sözlükteki beyan metni GERÇEKTEN örnek veri diyor",
     (t.kahramanNot ?? "").includes("örnek veri") &&
@@ -192,6 +214,104 @@ console.log("\n4) SAYFA — herkese açık bir sayfa ne YAPMAMALI");
     /MarkaIkonu/.test(sayfa) && !/viewBox="0 0 256 256"/.test(sayfa),
   );
   kosanBolumler.push("sayfa");
+}
+
+/* ── 5) VİTRİN KABUĞU (K388) ───────────────────────────────────────────── */
+console.log("\n5) KABUK — vitrin giriş yapmış kullanıcıya da menüsüz çiziliyor");
+{
+  /**
+   * Kullanıcı 03.12.2026: «buraların olması normal mi? info sayfası tanıtım
+   * olmayacak mı» — giriş yapmışken /info programın menüsüyle açılıyordu.
+   * Değer ölçütü: işaret gövdesi ÇAĞRILIR (desen taranmaz).
+   */
+  const dis = new Headers({ [VITRIN_BASLIGI]: VITRIN_DEGERI });
+  kontrol(
+    "dışarıdan gelen işaret başka adreste SİLİNİYOR",
+    !vitrinMi(vitrinIsaretiKoy("/satislar", dis)),
+  );
+  kontrol(
+    "dışarıdan gelen işaret kök adreste de SİLİNİYOR",
+    !vitrinMi(vitrinIsaretiKoy("/", dis)),
+  );
+  kontrol(
+    "vitrin adresinde işaret KONUYOR",
+    vitrinMi(vitrinIsaretiKoy(VITRIN_YOLU, new Headers())),
+  );
+  kontrol(
+    "vitrinin alt yolu vitrin sayılmıyor",
+    !vitrinMi(vitrinIsaretiKoy(`${VITRIN_YOLU}/x`, new Headers())),
+  );
+
+  /** Kapı: işaret her istekte kurulur ve BÜTÜN `next` çağrıları onu taşır. */
+  const yorumsuzKapi = kapi.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+  kontrol(
+    "kapı işareti her istekte kuruyor (açık yol kontrolünden ÖNCE)",
+    (() => {
+      const i = yorumsuzKapi.indexOf("const istekBasliklari = vitrinIsaretiKoy(yol, istek.headers);");
+      const j = yorumsuzKapi.indexOf("if (acikMi(yol))");
+      return i >= 0 && j >= 0 && i < j;
+    })(),
+  );
+  const nextCagrilari = [...yorumsuzKapi.matchAll(/NextResponse\.next\(([^)]*\)?[^)]*)\)/g)].map((m) => m[1]);
+  kontrol(
+    `kapının her \`next\` çağrısı temizlenmiş başlığı taşıyor (${nextCagrilari.length} çağrı)`,
+    nextCagrilari.length >= 2 &&
+      nextCagrilari.every((a) => a.includes("headers: istekBasliklari")),
+    nextCagrilari.join(" | "),
+  );
+
+  /** Yerleşim: vitrinde oturum okunmaz, /cikis'e atılmaz, menü çizilmez. */
+  const yerlesim = kaynakOku(YERLESIM).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+  kontrol(
+    "yerleşim işareti kapıdan okuyor",
+    /const vitrin = vitrinMi\(await headers\(\)\);/.test(yerlesim),
+  );
+  kontrol(
+    "vitrinde oturum okunmuyor (kullanıcı yok → menüsüz kabuk)",
+    /const kullanici = oturumCerezi && !vitrin \? await oturumdakiKullanici\(\) : null;/.test(yerlesim),
+  );
+  kontrol(
+    "vitrinde /cikis yönlendirmesi çalışmıyor (oturum düşmez)",
+    /if \(oturumCerezi && !kullanici && !vitrin\) redirect\("\/cikis"\);/.test(yerlesim),
+  );
+  kosanBolumler.push("kabuk");
+}
+
+/* ── 6) SÖZLÜK BAĞI (K388) ─────────────────────────────────────────────── */
+console.log("\n6) SÖZLÜK — sayfanın ürettiği her anahtar sözlükte dolu");
+{
+  /**
+   * Sayfa anahtarları DİZİDEN üretiyor (`one${n}Baslik`); i18n bekçisi bu
+   * dinamik çağrıları SINAYAMIYOR. Diziler sayfadan okunur, anahtarlar
+   * buradan türetilir — dizi büyürse ölçüt de büyür.
+   */
+  const dizi = (ad: string) => {
+    const m = sayfa.match(new RegExp(`const ${ad} = \\[([0-9, ]+)\\] as const;`));
+    return m ? m[1].split(",").map((x) => Number(x.trim())) : [];
+  };
+  const one = dizi("ONE_CIKANLAR");
+  const adim = dizi("PAKETLEME_ADIMLARI");
+  const paket = dizi("PAKETLER");
+  const gruplar = [...sayfa.matchAll(/\{ n: (\d+), madde: (\d+) \}/g)].map((m) => ({ n: +m[1], madde: +m[2] }));
+  kontrol(
+    `diziler okundu (öne çıkan ${one.length} · adım ${adim.length} · paket ${paket.length} · grup ${gruplar.length})`,
+    one.length >= 4 && adim.length >= 5 && paket.length >= 3 && gruplar.length >= 7,
+  );
+  const anahtarlar: string[] = ["paketHepsi", "paketTeklif", "paketNotu", "menuOneCikanlar", "menuPaketler"];
+  for (const n of one) anahtarlar.push(`one${n}Baslik`, `one${n}Metin`, `one${n}Madde1`, `one${n}Madde2`, `one${n}Madde3`);
+  for (const n of adim) anahtarlar.push(`paketlemeAdim${n}Baslik`, `paketlemeAdim${n}Metin`);
+  for (const n of paket) anahtarlar.push(`paket${n}Ad`, `paket${n}Kime`, ...[1, 2, 3, 4].map((m) => `paket${n}Madde${m}`));
+  for (const g of gruplar) {
+    anahtarlar.push(`ozellikGrup${g.n}`);
+    for (let m = 1; m <= g.madde; m++) anahtarlar.push(`ozellikGrup${g.n}Madde${m}`);
+  }
+  const tr = (JSON.parse(kaynakOku(SOZLUK)) as { Tanitim?: Record<string, string> }).Tanitim ?? {};
+  const en = (JSON.parse(kaynakOku("messages/en.json")) as { Tanitim?: Record<string, string> }).Tanitim ?? {};
+  const bos = anahtarlar.filter((k) => !(tr[k] ?? "").trim());
+  kontrol(`üretilen ${anahtarlar.length} anahtarın hepsi Türkçe sözlükte DOLU`, bos.length === 0, bos.join(", "));
+  const enYok = anahtarlar.filter((k) => !(k in en));
+  kontrol("hepsi İngilizce iskelette de var", enYok.length === 0, enYok.join(", "));
+  kosanBolumler.push("sözlük");
 }
 
 /* ── ÖZET ───────────────────────────────────────────────────────────────── */

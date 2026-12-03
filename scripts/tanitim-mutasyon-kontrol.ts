@@ -31,6 +31,8 @@ const BEKCI_BASLIGI = "TANITIM VİTRİNİ BEKÇİSİ";
 const SAYFA = "src/app/info/page.tsx";
 const KAPI = "src/proxy.ts";
 const SOZLUK = "messages/tr.json";
+const YERLESIM = "src/app/layout.tsx";
+const VITRIN = "src/lib/vitrin-kabugu.ts";
 
 type Mutasyon = {
   ad: string;
@@ -64,8 +66,8 @@ const MUTASYONLAR: Mutasyon[] = [
     ad: "KAPI VARSAYILAN ACIK yapildi",
     yon: "FAZLADAN",
     dosya: KAPI,
-    bul: "  if (acikMi(yol)) return NextResponse.next();",
-    koy: "  if (true) return NextResponse.next();",
+    bul: "  if (acikMi(yol)) return NextResponse.next({ request: { headers: istekBasliklari } });",
+    koy: "  if (true) return NextResponse.next({ request: { headers: istekBasliklari } });",
     bozdugu:
       "butun ERP herkese acilir - defterin tamami oturumsuz ziyaretciye gider",
   },
@@ -130,6 +132,79 @@ const MUTASYONLAR: Mutasyon[] = [
     koy: '  const ad = "Bezirga";',
     bozdugu:
       "ad degisikligi tek satirlik is olmaktan cikar; firma adi YAPIYA gomulur (adlandirma standardi)",
+  },
+  /* ── K388 (03.12.2026): vitrin kabuğu · paket notu · sözlük bağı ── */
+  {
+    ad: "VITRIN ISARETI konmuyor - giris yapmis kullanici menu goruyor",
+    yon: "KALDIRAN",
+    dosya: VITRIN,
+    bul: "  if (yol === VITRIN_YOLU) yeni.set(VITRIN_BASLIGI, VITRIN_DEGERI);",
+    koy: "",
+    bozdugu: "sahip /info'yu programin menusuyle gorur; ziyaretcinin gordugunu goremez (kullanici 03.12 sikayeti)",
+  },
+  {
+    ad: "DISARIDAN GELEN ISARET silinmiyor",
+    yon: "FAZLADAN",
+    dosya: VITRIN,
+    bul: "  yeni.delete(VITRIN_BASLIGI);",
+    koy: "",
+    bozdugu: "biri basligi kendisi ekleyip herhangi bir ekranda kabugu disaridan yonetir",
+  },
+  {
+    ad: "KAPI ISARETSIZ basliklari geciriyor",
+    yon: "FAZLADAN",
+    dosya: KAPI,
+    bul: "  const cevap = NextResponse.next({ request: { headers: istekBasliklari } });",
+    koy: "  const cevap = NextResponse.next();",
+    bozdugu: "oturumlu isteklerde disaridan gelen isaret temizlenmeden yerlesime ulasir",
+  },
+  {
+    ad: "YERLESIM vitrinde oturumu okuyor",
+    yon: "KALDIRAN",
+    dosya: YERLESIM,
+    bul: "  const kullanici = oturumCerezi && !vitrin ? await oturumdakiKullanici() : null;",
+    koy: "  const kullanici = oturumCerezi ? await oturumdakiKullanici() : null;",
+    bozdugu: "isaret var ama yerlesim ona bakmiyor; menu yine cizilir",
+  },
+  {
+    ad: "YERLESIM vitrinde /cikis'e atiyor",
+    yon: "KALDIRAN",
+    dosya: YERLESIM,
+    bul: '  if (oturumCerezi && !kullanici && !vitrin) redirect("/cikis");',
+    koy: '  if (oturumCerezi && !kullanici) redirect("/cikis");',
+    bozdugu: "giris yapmis kullanici /info'yu acinca OTURUMU SILINIR",
+  },
+  {
+    ad: "PAKET NOTU cizilmiyor - kayit/odeme yok beyani dustu",
+    yon: "KALDIRAN",
+    dosya: SAYFA,
+    bul: '            <p className={stil["paket-notu"]}>{t("paketNotu", { ad })}</p>',
+    koy: "",
+    bozdugu: "ziyaretci paketleri satin alinabilir sanir; elimizde olmayan ozellik varmis gibi anlatilir",
+  },
+  {
+    ad: "PAKET NOTU metni artik kayit/odeme olmadigini SOYLEMIYOR",
+    yon: "KALDIRAN",
+    dosya: SOZLUK,
+    bul: "Sitede kayıt ya da ödeme yok.",
+    koy: "Hemen başlayın.",
+    bozdugu: "cizim yerinde ama soz dusmus",
+  },
+  {
+    ad: "SOZLUKTE bos anahtar - ozellik maddesi silindi",
+    yon: "KALDIRAN",
+    dosya: SOZLUK,
+    bul: '"ozellikGrup7Madde5": "Ekranlarla anlatılmış el kitabı ve destek talepleri",',
+    koy: '"ozellikGrup7Madde5": "",',
+    bozdugu: "sayfada bos madde cizilir; i18n bekcisi dinamik anahtari sinayamaz",
+  },
+  {
+    ad: "SAYFA sozlukte olmayan grubu istiyor",
+    yon: "FAZLADAN",
+    dosya: SAYFA,
+    bul: "  { n: 7, madde: 5 },",
+    koy: "  { n: 7, madde: 6 },",
+    bozdugu: "sayfa var olmayan anahtari ister; ziyaretci anahtar adini gorur",
   },
 ];
 

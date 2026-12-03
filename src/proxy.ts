@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { vitrinIsaretiKoy } from "@/lib/vitrin-kabugu";
+
 import {
   jetonuCoz,
   jetonUret,
@@ -137,8 +139,14 @@ function acikMi(yol: string): boolean {
 
 export async function proxy(istek: NextRequest) {
   const yol = istek.nextUrl.pathname;
+  /**
+   * K388 — vitrin işareti. Dışarıdan gelen aynı adlı başlık burada SİLİNİR ve
+   * yalnız `/info`da yeniden konur; kök yerleşim bu işaretle menüyü çizmez.
+   * Aşağıdaki iki `next` çağrısı da bu temizlenmiş başlıklarla geçer.
+   */
+  const istekBasliklari = vitrinIsaretiKoy(yol, istek.headers);
 
-  if (acikMi(yol)) return NextResponse.next();
+  if (acikMi(yol)) return NextResponse.next({ request: { headers: istekBasliklari } });
 
   const sir = process.env.OTURUM_SIRRI;
   if (!sir) {
@@ -161,7 +169,7 @@ export async function proxy(istek: NextRequest) {
    * silinen oturumu geri YAZABİLİRDİ. Programı açmak ya da sayfayı yenilemek
    * belge isteğidir; günlük kullanım süreyi uzatmaya yeter.
    */
-  const cevap = NextResponse.next();
+  const cevap = NextResponse.next({ request: { headers: istekBasliklari } });
   const yeni = istek.headers.get("sec-fetch-dest") === "document" ? yenilenecekGovde(govde, an) : null;
   if (yeni) {
     cevap.cookies.set(OTURUM_CEREZI, await jetonUret(yeni, sir), oturumCereziAyarlari(yeni.sonGecerlilik));

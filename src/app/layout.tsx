@@ -1,5 +1,5 @@
 import { KullanimIzi } from "@/components/kullanim-izi";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import "./globals.css";
@@ -40,6 +40,7 @@ import { UYGULAMA } from "@/lib/uygulama";
 import { CikisButonu } from "@/components/cikis-butonu";
 import { HedefDugmesi } from "@/components/hedef-dugmesi";
 import { ORTAK_ACILIS_SAYFASI, ortakKipindeMi } from "@/lib/ortaklik/ortak-kipi";
+import { vitrinMi } from "@/lib/vitrin-kabugu";
 
 /* Yazı: Rubik — Algoritmo referansının metrikleri (Halil'in analizi bölüm 2.2,
    8.1; Türkçe karakterler tam). Başlık aynı aile, kalınlıkla ayrışır. */
@@ -169,7 +170,14 @@ export default async function RootLayout({
    *     ulaşılamıyor · tekrar dene» der, oturum yerinde kalır.
    * /cikis yalnız GERÇEKTEN geçersiz oturumda (null) çalışır.
    */
-  const kullanici = oturumCerezi ? await oturumdakiKullanici() : null;
+  /**
+   * K388 — VİTRİN (`/info`) HERKESE AYNI ÇİZİLİR. Giriş yapmış kullanıcı da
+   * tanıtım sayfasını menüsüz görür; ziyaretçinin gördüğü budur. İşareti
+   * yalnız kapı koyar (`lib/vitrin-kabugu.ts`). Vitrinde oturum hiç okunmaz:
+   * sayfa veritabanına gitmez ve aşağıdaki /cikis yönlendirmesi çalışmaz.
+   */
+  const vitrin = vitrinMi(await headers());
+  const kullanici = oturumCerezi && !vitrin ? await oturumdakiKullanici() : null;
 
   /**
    * MENÜ DÜZENİ — SUNUCUDA ÇÖZÜLÜR (K51, 25.08.2026).
@@ -185,7 +193,7 @@ export default async function RootLayout({
   const baglam = kullanici ? await yetkiBaglami().catch(() => null) : null;
   const duzen = await menuDuzeni(baglam?.companyId ?? null);
 
-  if (oturumCerezi && !kullanici) redirect("/cikis");
+  if (oturumCerezi && !kullanici && !vitrin) redirect("/cikis");
 
   /**
    * GİRİŞ YAPMAMIŞ KULLANICIYA KABUK GÖSTERİLMEZ.

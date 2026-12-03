@@ -149,6 +149,23 @@
 .dugme-cizgi:hover {
   background: rgba(255, 255, 255, 0.1);
 }
+/* ⚠ K388 (03.12.2026): `.vitrin a` (sınıf + etiket) düğme rengini EZİYORDU —
+   kahramandaki «Bize ulaşın» koyu zemin üstünde soluk mavi görünüyordu.
+   Düğme renkleri aynı özgüllükle yeniden yazılır. */
+.vitrin a.dugme-cizgi {
+  color: #ffffff;
+}
+.vitrin a.dugme-asil {
+  color: #2a1a02;
+}
+/* Açık zeminde (paket kartı) çerçeveli düğme kobalt çizgiyle görünür. */
+.vitrin .paket a.dugme-cizgi {
+  border-color: var(--kobalt);
+  color: var(--kobalt);
+}
+.vitrin .paket a.dugme-cizgi:hover {
+  background: #e8eefa;
+}
 .ust .dugme {
   min-height: 44px;
   padding: 0 16px;
@@ -593,4 +610,125 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+}
+
+/* ---- K388: öne çıkanlar · paketleme adımları · özellik listesi · paketler -- */
+.one-kart {
+  position: relative;
+}
+.sira {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--kobalt);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 16px;
+  margin-bottom: 14px;
+}
+.one-kart .sira {
+  background: var(--safran);
+  color: var(--kobalt-koyu);
+}
+.one-kart > p {
+  margin-bottom: 16px;
+}
+.tikli {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tikli li {
+  position: relative;
+  padding-left: 26px;
+  margin-bottom: 9px;
+  font-size: 16px;
+  color: var(--metin);
+}
+.tikli li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 10px;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--kobalt-acik);
+}
+.adimlar {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 680px) {
+  .adimlar {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 980px) {
+  .adimlar {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+.adim {
+  background: #ffffff;
+  border: 1px solid var(--kenar);
+  border-radius: var(--yuvarlak);
+  padding: 22px;
+}
+.adim p {
+  margin: 0;
+  color: var(--metin-soluk);
+  font-size: 15px;
+}
+.ozellik-grubu {
+  border-top: 3px solid var(--kobalt);
+  padding-top: 18px;
+}
+.ozellik-grubu h3 {
+  color: var(--kobalt);
+}
+.paket {
+  border: 1px solid var(--kenar);
+  border-radius: var(--yuvarlak);
+  padding: 28px;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+}
+.paket h3 {
+  font-size: 24px;
+  margin-bottom: 4px;
+}
+.paket .kime {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--safran);
+  margin-bottom: 18px;
+}
+.paket ul {
+  flex: 1;
+  margin-bottom: 22px;
+}
+.paket .onceki {
+  color: var(--metin-soluk);
+  font-style: italic;
+}
+.paket .dugme {
+  align-self: flex-start;
+}
+.paket-notu {
+  max-width: 70ch;
+  margin: 28px auto 0;
+  text-align: center;
+  color: var(--metin-soluk);
+  font-size: 15px;
 }
