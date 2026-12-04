@@ -335,8 +335,12 @@ console.log("\n2) KAPSAM — aynı listeyi İKİ KEZ çizen ekranlar");
     /const ucSutun = alanlar\.length % 3 === 0;/.test(listeK) && /bg-muted\/60 min-w-0 rounded-lg/.test(listeK));
   kontrol("  ...tek kalan kutu satırı doldurur (boş hücre yok)",
     /!ucSutun && alanlar\.length % 2 === 1 && i === alanlar\.length - 1 \? "col-span-2"/.test(listeK));
+  /* ⚠ ÖLÇÜT 04.12.2026'DA GÜNCELLENDİ (K388): değer artık KIRPILMAZ, satır kaydırır
+     (`break-words`) — telefonda parti kodu «ALM-2026-» diye kesiliyordu (İlke #3:
+     kimlik kodu tam görünür). Söz aynı: değer kutudan TAŞMAZ. Eski ölçüt
+     `dd className="truncate` arıyordu. */
   kontrol("  ...eylemler tek satır eşit sütun, değer ve başlık taşmaz",
-    /grid auto-cols-\[minmax\(0,1fr\)\] grid-flow-col gap-1\.5/.test(listeK) && /dd className="truncate/.test(listeK) && /line-clamp-2/.test(listeK));
+    /grid auto-cols-\[minmax\(0,1fr\)\] grid-flow-col gap-1\.5/.test(listeK) && /<dd className="[^"]*\bbreak-words\b[^"]*"/.test(listeK) && !/<dd className="[^"]*\btruncate\b/.test(listeK) && /line-clamp-2/.test(listeK));
   const kartK = kaynakOku("src/components/satir-karti.tsx").replace(/\{\/\*[\s\S]*?\*\/\}/g, " ").replace(/\/\*[\s\S]*?\*\//g, " ");
   kontrol("satır kartı: sağ blok telefonda TAM genişlik", /"flex flex-wrap items-center gap-2 max-sm:w-full"/.test(kartK));
   const aramaK = kaynakOku("src/components/kod-arama-kutusu.tsx").replace(/\{\/\*[\s\S]*?\*\/\}/g, " ").replace(/\/\*[\s\S]*?\*\//g, " ");

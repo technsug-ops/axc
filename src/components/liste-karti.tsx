@@ -62,7 +62,10 @@ export function ListeKarti({
             }`}
           >
             <dt className="text-muted-foreground truncate text-[11px]">{alan.etiket}</dt>
-            <dd className="truncate font-semibold tabular-nums">{alan.deger}</dd>
+            {/* K388 (04.12.2026, kullanıcı: «taşmalar var»): değer KIRPILMAZ, satır
+                kaydırır. Telefonda sipariş detayının parti kodu «ALM-2026-» diye
+                kesiliyordu — kimlik kodu listede TAM görünür (İlke #3). */}
+            <dd className="font-semibold tabular-nums break-words">{alan.deger}</dd>
           </div>
         ))}
       </dl>

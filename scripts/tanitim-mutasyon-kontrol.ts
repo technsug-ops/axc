@@ -45,22 +45,24 @@ type Mutasyon = {
 
 const MUTASYONLAR: Mutasyon[] = [
   {
-    ad: "KAPI KAPANDI - /info artik girise yonleniyor",
-    yon: "KALDIRAN",
+    /* K388 (04.12.2026): sayfa kullanıcı kararıyla KAPATILDI — eski iki mutasyon
+       («kapı kapandı») ters yöne çevrildi: onaysız yeniden açılış kırmızı yanmalı. */
+    ad: "KAPI ONAYSIZ ACILDI - /info yeniden herkese acik",
+    yon: "FAZLADAN",
     dosya: KAPI,
-    bul: '  "/info",',
-    koy: "",
+    bul: '  "/cevrimdisi",',
+    koy: '  "/cevrimdisi",\n  "/info",',
     bozdugu:
-      "ziyaretci vitrin yerine giris ekrani gorur; hicbir hata cikmaz, vitrin SESSIZCE yok olur",
+      "kullanicinin kapattigi vitrin, onaylanmamis icerikle yeniden internete cikar",
   },
   {
-    ad: "GORSEL KAPISI KAPANDI - ekran goruntuleri girise yonleniyor",
-    yon: "KALDIRAN",
+    ad: "GORSEL KAPISI ONAYSIZ ACILDI - ekran goruntuleri herkese acik",
+    yon: "FAZLADAN",
     dosya: KAPI,
-    bul: '  "/kitap-ekran",',
-    koy: "",
+    bul: '  "/cevrimdisi",',
+    koy: '  "/cevrimdisi",\n  "/kitap-ekran",',
     bozdugu:
-      "sayfa acilir ama butun ekran goruntuleri bos kutu olur; ziyaretci sistemi HIC goremez",
+      "sayfa kapali ama ekran goruntuleri adresi bilen herkese acik kalir",
   },
   {
     ad: "KAPI VARSAYILAN ACIK yapildi",

@@ -177,10 +177,16 @@ function Kutu({
      */
     <div className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-lg border p-3 text-center">
       <div className={KUTU_ETIKETI}>{etiket}</div>
-      <div
-        className={`text-[clamp(1.125rem,2.1vw,1.875rem)] leading-tight break-words ${KUTU_RAKAMI} ${DURUM_YAZISI[durum]}`}
-      >
-        {deger}
+      {/* K388 (04.12.2026, kullanıcı: «hatalar var, taşmalar var»): boy PENCEREYE
+          (`2.1vw`) değil KUTUYA göre. Üçlü sırada kutu dar kalınca «₺57.854,00»
+          çerçeveden taşıyor, «−₺42.717,25» eksi işaretinden iki satıra bölünüyordu.
+          Ölçü kabı sarmalayıcıda (`w-full`: kutu ortaya hizalı, kendiliğinden uzamaz). */}
+      <div className="@container w-full min-w-0">
+        <div
+          className={`text-[clamp(1.125rem,11cqi,1.875rem)] leading-tight break-words ${KUTU_RAKAMI} ${DURUM_YAZISI[durum]}`}
+        >
+          {deger}
+        </div>
       </div>
       {/* ⚠ SATIR HER KUTUDA AYRILIR — boşken bile yer tutar, yoksa rozetli
           kutunun rakamı ötekilerden kayar. */}

@@ -51,8 +51,11 @@ export async function HakedisOzeti({ ozet }: { ozet: BeklenenHakedisOzeti }) {
                 <div className="text-muted-foreground text-xs">
                   {tp.paraBirimi}
                 </div>
-                <div className="text-[clamp(1.125rem,2.1vw,1.875rem)] leading-tight font-semibold break-words tabular-nums">
-                  {bicim.para(tp.tutar, tp.paraBirimi)}
+                {/* K388 (04.12.2026): boy KUTUYA göre (eski `2.1vw` pencereye bağlıydı, taşıyordu). */}
+                <div className="@container w-full min-w-0">
+                  <div className="text-[clamp(1.125rem,11cqi,1.875rem)] leading-tight font-semibold break-words tabular-nums">
+                    {bicim.para(tp.tutar, tp.paraBirimi)}
+                  </div>
                 </div>
               </div>
             ))}

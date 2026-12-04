@@ -68,13 +68,20 @@ console.log("1) KAPI — sayfa gerçekten herkese açık mı");
    * açık OLDUĞUNU göstermez (anayasa: yorumsuz kodda ara).
    */
   const yorumsuz = kapi.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+  /**
+   * ⛔ ÖLÇÜT 04.12.2026'DA ÇEVRİLDİ (K388) — kullanıcı: «tanıtımdan ziyade her
+   * şeyi açıklığıyla göstermiş, çalınır bu bilgiler». Sayfa kullanıcı onaylı
+   * sadeleştirilmiş içerikle yeniden açılana kadar KAPALI kalır. ESKİ ÖLÇÜT
+   * (K374, 08.11): «`/info` ve `/kitap-ekran` ACIK_YOLLAR içinde — yoksa
+   * ziyaretçi girişe yönlenir». Yeniden açılınca o ölçüt geri gelir.
+   */
   kontrol(
-    "`/info` ACIK_YOLLAR içinde (yoksa ziyaretçi girişe yönlenir)",
-    /"\/info"/.test(yorumsuz),
+    "`/info` KAPALI — ACIK_YOLLAR içinde DEĞİL (kullanıcı kararı 04.12)",
+    !/"\/info"/.test(yorumsuz),
   );
   kontrol(
-    "`/kitap-ekran` ACIK_YOLLAR içinde (yoksa görseller girişe yönlenir)",
-    /"\/kitap-ekran"/.test(yorumsuz),
+    "`/kitap-ekran` KAPALI — ekran görüntüleri yalnız giriş yapmış kullanıcıya",
+    !/"\/kitap-ekran"/.test(yorumsuz),
   );
   /**
    * ⛔ VARSAYILAN KAPALI KALMALI. Liste bir İZİN listesidir; bir gün
