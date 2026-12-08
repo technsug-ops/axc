@@ -459,6 +459,32 @@ yenilenir, eski bağlantılar düşer; K359'da aynı hamle hatayı sıfıra indi
   verilemez, yöntem değişir). ⑦ Kullanıcı: sonraki kesintide yine SAAT; ben teşhis satırlarındaki `cikisIp`leri toplayıp
   All-Inkl'e «şu saatte şu adreslerden 3306'ya gelen SYN'e cevap yok» sorusunu hazırlarım.
 
+⭐ **─── ③ İKİ KESİNTİ DAHA, ÇIKIŞ ADRESİYLE ÖLÇÜLDÜ — 07.12 ve 08.12.2026** (kullanıcı «dün TR 18:25'te kapandı, 19:45 gibi
+geldi; bugün şu anda yine var» + telefonda «Bağlantı yok» ekranı). Vercel günlüğü, salt okuma, tek dağıtım `dpl_Cjv2…tFCgt5tpU`:
+
+| | 07.12 | 08.12 |
+|---|---|---|
+| pencere (UTC) | 15:26:19 → 16:39:56 (TR 18:26–19:39) | 21:25:22 → 22:33 (yeniden yayınla kesildi) |
+| teşhis | **145 / 145 `ZAMAN_ASIMI`** (45012) | **127 / 127 `ZAMAN_ASIMI`** + son 10 dk'da 19 daha |
+| düşen kopyanın çıkış adresi | **hepsi `3.123.39.234`** | **hepsi `18.159.62.86`** |
+| aynı anda bağlanan adresler (sıcak uç) | `18.199.92.206` · `3.67.198.172` · `18.156.36.74` | `3.73.43.110` · `3.66.162.174` · `3.122.55.141` |
+| bizim bağlantı (kota 25) | en çok 18 | 5–12 |
+| yankı ↔ KAS adresi | AYNI (iki denetim) | AYNI (üç denetim) |
+
+· **Hüküm (ölçüldü):** kesinti «veritabanı kapalı» da «kota dolu» da DEĞİL — **TEK bir Vercel çıkış adresinden KAS'a yeni TCP
+  bağlantısı kurulamıyor** (5 sn'de soket bile açılmıyor), aynı anda başka adresler bağlanıyor. Sayfa trafiği o adresteki kopyaya
+  düştüğü için kullanıcı için «program kapalı». 02.12'deki aday **B** iki vakayla doğrulandı. Yankı adresinin KAS'ın gördüğüyle
+  aynı olduğu 5 denetimde ölçüldü → adresler All-Inkl'e verilebilir (⑥ kapandı).
+· **Acil kol 08.12 22:33 UTC kullanıldı** (kullanıcı onayı): aynı sürüm yeniden yayımlandı (`dpl_GJ2k9…FZov`, kod aynı) →
+  `/giris` 8/8 200, 0,2–0,4 sn; yeni sürümde hata satırı **0**. Günü kurtarır, sebebi çözmez.
+· **Ölçülmedi:** KAS tarafında bu adreslerin neden cevapsız kaldığı (güvenlik duvarı / otomatik engel?) — teşhis aracımız yok;
+  soru All-Inkl'e (taslak kullanıcıda). `Aborted_connects` 20539 (08.12 22:27) — önceki değerle kıyas yok.
+· **Yan bulgu — telefon ekranı yanlış cümle kuruyor:** «Bağlantı yok · Telefon şu anda internete ulaşamıyor» — telefonun interneti
+  VARDI, sunucu 20–30 sn'de cevap veremedi. Metin sahip olmadığı anlamı iddia ediyor; düzeltme ayrı onay bekliyor.
+· **Açık karar (kullanıcı):** ① All-Inkl'e soru gönderilsin mi · ② kendini onaran kol — aynı kopyada art arda N `ZAMAN_ASIMI`
+  olunca kopya kendini kapatsın (Vercel yenisini açar; yeni kopyanın başka adres alacağı ÖLÇÜLMEDİ — 08.12 yeniden yayında aldı); yazılmadı, onay bekliyor · ③ uzun vadede
+  K355 altyapı kararı (paylaşımlı MySQL'den çıkış).
+
 **Halil test listesi (yayından sonra; çoğu benim okuyacağım günlük satırları):**
 ① Ben: yayından 10 dk sonra Vercel günlüğünde `[sicak] bağlantı N/25 kaynak IP` satırı dakikada bir var mı; N sakin anda 9–15 beklenir.
 ② Ben: `https://www.bezirga.com/api/cron/sicak` cevabında `baglanti: {n, kaynak, kota: 25}` alanı (sırla).
