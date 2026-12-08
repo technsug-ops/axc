@@ -31,3 +31,42 @@ export function havuzTakildiMi(hata: unknown): boolean {
 export function onarimYapilsinMi(sonOnarim: number | null, simdi: number): boolean {
   return sonOnarim === null || simdi - sonOnarim >= ONARIM_ARALIGI_MS;
 }
+
+/*
+ * ============================================================================
+ *  K389 — BAĞLANAMAYAN KOPYA KENDİNİ KAPATIR (kullanıcı «B'yi yaz» 09.12.2026)
+ * ----------------------------------------------------------------------------
+ *  07.12 ve 08.12 (pano K381-③): TEK bir Vercel çıkış adresinden KAS'a yeni bağlantı
+ *  kurulamadı — 145 ve 138 teşhis, hepsi ZAMAN_ASIMI, hepsi aynı adres — ve AYNI dakikalarda
+ *  başka adresler bağlandı (kota 5–18/25). Yukarıdaki havuz yenilemesi aynı kopyada AYNI
+ *  adresle yeniden denediği için işe yaramadı; kesinti 73 ve 67 dk sürdü. 08.12'de aynı sürümü
+ *  yeniden yayımlamak (yeni kopyalar) kesintiyi anında bitirdi.
+ *  Çare: kopya art arda `KAPANMA_SERISI` kez ZAMAN_ASIMI teşhis ederse ve arada tek başarılı
+ *  sorgu yoksa SÜRECİ kapatır; Vercel sonraki istekte yeni kopya açar.
+ *
+ *  ⚠ ÖLÇÜLMEDİ: yeni kopyanın BAŞKA çıkış adresi alacağı. Yeniden yayında aldı; süreç kapanınca
+ *    aynı makinede aynı adresle açılabilir. İlk kesintide günlükten okunur: «kopya kendini
+ *    kapatıyor» satırından sonraki teşhislerin `cikisIp`i. Aynıysa bu çare yetmez → üst kol.
+ *  ⚠ EŞİK 3 — gerekçe ölçüm + bedel: 25.11–08.12 arası teşhis olayları 1 · 1 · 1 · 3 · 4 · 4
+ *    (kısa) ve 49 · 138 · 145 (uzun). Tek takılma kapanma sebebi değil; 3, teşhis kapısı 30 sn'de
+ *    bir açıldığı için ≥ 1 dk süren bir kopukluk demek. Yanlış kapanmanın bedeli bir soğuk açılış.
+ *  ⛔ KOTA_DOLU / SUNUCU_DOLU seriyi büyütmez: yeni kopya da bağlantı açar, sıkışma büyür.
+ *  ⛔ RET · ASILI · DIGER büyütmez: ölçülmüş vakası yok (iki kesintinin hepsi ZAMAN_ASIMI);
+ *    eklenecekse ölçümle eklenir. BAGLANDI seriyi keser (yol açık, bozuk olan havuz — K359).
+ *  ⛔ YALNIZ VERCEL'DE: bilgisayardaki betikler canlıya bağlanırken kendini kapatmaz.
+ *  Bekçi `kopya-yenileme:dogrula` · mutasyon `kopya-yenileme-mutasyon:kontrol`.
+ * ============================================================================
+ */
+export const KAPANMA_SERISI = 3;
+/** Kapanma günlük satırı yazıldıktan bu kadar sonra — satır kaybolmasın. */
+export const KAPANMA_GECIKMESI_MS = 1000;
+
+/** Saf: teşhis sonucuna göre ardışık bağlanamama serisi. */
+export function seriGuncelle(seri: number, sinif: string): number {
+  return sinif === "ZAMAN_ASIMI" ? seri + 1 : 0;
+}
+
+/** Saf: kopya kapansın mı — yalnız Vercel'de ve eşikte. */
+export function kopyaKapatilsinMi(seri: number, ortam: { VERCEL?: string }): boolean {
+  return ortam.VERCEL === "1" && seri >= KAPANMA_SERISI;
+}

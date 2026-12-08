@@ -484,6 +484,19 @@ geldi; bugün şu anda yine var» + telefonda «Bağlantı yok» ekranı). Verce
 · **Açık karar (kullanıcı):** ① All-Inkl'e soru gönderilsin mi · ② kendini onaran kol — aynı kopyada art arda N `ZAMAN_ASIMI`
   olunca kopya kendini kapatsın (Vercel yenisini açar; yeni kopyanın başka adres alacağı ÖLÇÜLMEDİ — 08.12 yeniden yayında aldı); yazılmadı, onay bekliyor · ③ uzun vadede
   K355 altyapı kararı (paylaşımlı MySQL'den çıkış).
+  **→ ② YAZILDI 09.12 (kullanıcı «B'yi yaz» + «bitince yayınlamana izin veriyorum») — K389:** kopya art arda **3**
+  `ZAMAN_ASIMI` teşhis ederse ve arada başarılı sorgu yoksa süreci kapatır (`lib/havuz-onarimi.ts` karar · `lib/prisma.ts`
+  bağ). KOTA_DOLU/SUNUCU_DOLU/RET/ASILI seriyi büyütmez; BAGLANDI ve her başarılı sorgu sıfırlar; yalnız `VERCEL=1`.
+  Eşik gerekçesi: 25.11–08.12 teşhis olayları 1·1·1·3·4·4 (kısa) · 49·138·145 (uzun); 3 = teşhis kapısı 30 sn olduğu için
+  ≥ 1 dk kopukluk. Bekçi `kopya-yenileme:dogrula` 27 · mutasyon **9/9** (2 kaldıran · 7 fazladan, zararsız YEŞİL, geri alma
+  bayt bayt). **Yerel uçtan uca:** `VERCEL=1` + cevapsız adres (203.0.113.1) → 3 teşhis ZAMAN_ASIMI → «kopya kendini
+  kapatıyor {seri:3}» → süreç kod 1 ile çıktı (sorgular 12 sn arayla, toplam 161 sn).
+  ⚠ **ÖLÇÜLMEDİ (Vercel'de denenemez):** ① süreç kapanınca Vercel'in yeni kopya açtığı · ② yeni kopyanın BAŞKA çıkış adresi
+  aldığı. İkisi ilk kesintide günlükten okunur.
+  **Halil:** ⑧ Ben: yayından sonra 10 dk günlükte `kopya kendini kapatıyor` satırı **0** (sakin anda kapanma olmamalı) ·
+  ⑨ Kullanıcı: sonraki kesintide SAAT + ne kadar sürdüğü; beklenen ~1–3 dk · ⑩ Ben: o kesintide «kendini kapatıyor»
+  satırının `cikisIp`i ile ondan SONRAKİ teşhislerin `cikisIp`i — FARKLI ise çare çalışıyor; AYNI ise üst kol (yayın kancasıyla
+  yeniden yayım) açılır.
 
 **Halil test listesi (yayından sonra; çoğu benim okuyacağım günlük satırları):**
 ① Ben: yayından 10 dk sonra Vercel günlüğünde `[sicak] bağlantı N/25 kaynak IP` satırı dakikada bir var mı; N sakin anda 9–15 beklenir.

@@ -32,12 +32,22 @@
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 import { PrismaClient } from "@/generated/prisma/client";
 import { havuzluAdres, uygulamaHavuzu } from "@/lib/veritabani-adresi";
-import { ESKI_ISTEMCI_KAPATMA_MS, havuzTakildiMi, onarimYapilsinMi } from "@/lib/havuz-onarimi";
+import {
+  ESKI_ISTEMCI_KAPATMA_MS,
+  KAPANMA_GECIKMESI_MS,
+  havuzTakildiMi,
+  kopyaKapatilsinMi,
+  onarimYapilsinMi,
+  seriGuncelle,
+} from "@/lib/havuz-onarimi";
 import { tekBaglantiTeshisi } from "@/lib/baglanti-teshisi";
 
 const globalForPrisma = globalThis as unknown as {
   prisma?: PrismaClient;
 };
+
+/** K389 — bu kopyada art arda kaç teşhis ZAMAN_ASIMI dedi; başarılı her sorgu sıfırlar. */
+let teshisSerisi = 0;
 
 function createPrismaClient(): PrismaClient {
   const url = process.env.DATABASE_URL;
@@ -76,7 +86,9 @@ function createPrismaClient(): PrismaClient {
     query: {
       async $allOperations({ args, query }) {
         try {
-          return await query(args);
+          const sonuc = await query(args);
+          teshisSerisi = 0;
+          return sonuc;
         } catch (hata) {
           if (havuzTakildiMi(hata)) await istemciyiYenile(sarili as unknown as PrismaClient);
           throw hata;
@@ -107,6 +119,15 @@ async function istemciyiYenile(bozuk: PrismaClient): Promise<void> {
   const teshis = await tekBaglantiTeshisi(process.env.DATABASE_URL);
   console.error("[prisma] tek bağlantı teşhisi:", JSON.stringify(teshis));
   setTimeout(() => void bozuk.$disconnect().catch(() => {}), ESKI_ISTEMCI_KAPATMA_MS);
+  /*
+   * K389 (09.12.2026) — bu adresten yol kapalıysa yeni havuz da aynı adresten dener; kopya
+   * kendini kapatır, Vercel yenisini açar. Gerekçe ve sınırlar `lib/havuz-onarimi.ts`.
+   */
+  teshisSerisi = seriGuncelle(teshisSerisi, teshis.sinif);
+  if (kopyaKapatilsinMi(teshisSerisi, { VERCEL: process.env.VERCEL })) {
+    console.error("[prisma] kopya kendini kapatıyor:", JSON.stringify({ seri: teshisSerisi, cikisIp: teshis.cikisIp }));
+    setTimeout(() => process.exit(1), KAPANMA_GECIKMESI_MS);
+  }
 }
 
 function istemciyiAl(): PrismaClient {

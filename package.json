@@ -367,6 +367,8 @@
     "diyalog-boyu-mutasyon:kontrol": "tsx scripts/diyalog-boyu-mutasyon-kontrol.ts",
     "tanitim:dogrula": "tsx scripts/tanitim-dogrula.ts",
     "tanitim-mutasyon:kontrol": "tsx scripts/tanitim-mutasyon-kontrol.ts",
+    "kopya-yenileme:dogrula": "tsx scripts/kopya-yenileme-dogrula.ts",
+    "kopya-yenileme-mutasyon:kontrol": "tsx scripts/kopya-yenileme-mutasyon-kontrol.ts",
     "derleme:dogrula": "tsx scripts/derleme-dogrula.ts",
     "istemci-siniri:dogrula": "tsx scripts/istemci-siniri-dogrula.ts",
     "parti-secimi:dogrula": "tsx scripts/parti-secimi-dogrula.ts",
