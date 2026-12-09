@@ -291,3 +291,23 @@ export type YedekDosyasi = {
  * @param an Dosyaya yazılacak zaman damgası — dışarıdan verilir ki üretim
  *           saati okuma sorumluluğu tek yerde kalsın.
  */
+
+/**
+ * ============================================================================
+ *  CANLI SUNUCUDA TAM YEDEK ÜRETİLMEZ (K390, kullanıcı «evet» 09.12.2026)
+ * ----------------------------------------------------------------------------
+ *  Yedek 346 MB'a çıktı (09.12, bilgisayardaki dosya). Vercel işlevi 220 MB
+ *  civarında bellekten ölüyor (K382, ölçüldü 06.11). 09.12 17:50–17:51 UTC'de
+ *  `/api/yedek` dört kez «ran out of memory» ile düştü ve aynı kopyadaki
+ *  `hb-cekim`i de götürdü. Yani üç giriş — «Yedek dosyasını indir»,
+ *  «Hafif yedek indir», «Şimdi yedek al» — canlıda HİÇ çalışmıyordu ve basmak
+ *  başka bir işi öldürüyordu.
+ *
+ *  Yedek artık yalnız GitHub Actions'ta (gece, `gece-yedek.yml`) ve
+ *  bilgisayarda üretilir; ekran hazır dosyaları listeden indirtir (akış, bellek
+ *  harcamaz). Bilgisayarda (`npm run dev`) üç giriş çalışmaya devam eder.
+ * ============================================================================
+ */
+export function canliYedekUretilebilirMi(ortam: { VERCEL?: string }): boolean {
+  return ortam.VERCEL !== "1";
+}

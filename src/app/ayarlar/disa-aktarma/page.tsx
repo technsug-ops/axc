@@ -5,6 +5,7 @@ import { Database, Download, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { YEDEK_TABLOLARI } from "@/lib/yedek";
+import { canliYedekUretilebilirMi } from "@/lib/yedek-bicim";
 
 import { OtomatikYedekDurumu } from "./otomatik-durum";
 import { DURUM_KUTUSU } from "@/lib/renkler";
@@ -21,6 +22,8 @@ export default async function DisaAktarmaSayfasi() {
   await sayfaIzni("veri.aktar");
 
   const t = await getTranslations("DisaAktarma");
+  /* K390: canlıda tam yedek üretilemez (bellek); hazır dosyalar aşağıdaki listeden indirilir. */
+  const uretilebilir = canliYedekUretilebilirMi({ VERCEL: process.env.VERCEL });
 
   return (
     <div className="space-y-6">
@@ -57,6 +60,7 @@ export default async function DisaAktarmaSayfasi() {
         <CardContent className="space-y-3">
           <p className="text-muted-foreground text-sm">{t("yedekMetin")}</p>
 
+          {uretilebilir ? (
           <div className="flex flex-wrap gap-2">
             <Button asChild>
               <a href="/api/yedek">
@@ -72,7 +76,11 @@ export default async function DisaAktarmaSayfasi() {
             </Button>
           </div>
 
-          <p className="text-muted-foreground text-xs">{t("hafifYedekNotu")}</p>
+          ) : (
+            <p className={`rounded-md p-3 text-sm ${DURUM_KUTUSU.bilgi}`}>{t("sunucudaUretilmez")}</p>
+          )}
+
+          {uretilebilir ? <p className="text-muted-foreground text-xs">{t("hafifYedekNotu")}</p> : null}
 
           <p className={`flex gap-2 rounded-md p-3 text-sm ${DURUM_KUTUSU.uyari}`}>
             <TriangleAlert className="mt-0.5 size-4 shrink-0" />

@@ -29,6 +29,7 @@ import {
 import { geriYukle, mevcutSatirSayilari } from "../src/lib/geri-yukle-calistir";
 import { prisma } from "../src/lib/prisma";
 import { dbAdresiAyikla, dbSaglikliMi } from "../src/lib/db-saglik";
+import { canliYedekUretilebilirMi } from "../src/lib/yedek-bicim";
 
 /**
  * ⚠ ŞEMA SATIR SONUNDAN BAĞIMSIZ OKUNUR (24.08.2026).
@@ -683,6 +684,41 @@ async function main() {
       /const sonuc = await get\(ad, \{ access: "private", token, useCache: false \}\);/.test(hedefKodK382));
     kontrol("  ...«Şimdi yedek al» düğmesi aynı gövdeyi kullanmaya devam eder",
       kaynakOku("src/app/ayarlar/disa-aktarma/yedek-al-actions.ts").includes("gunlukYedekYaz("));
+
+    /* -- K390 (09.12.2026): CANLIDA TAM YEDEK ÜRETİLMEZ --------------------------------- */
+    /**
+     * Ölçüldü 09.12 17:50–17:51 UTC: `/api/yedek` dört kez «ran out of memory», aynı kopyadaki
+     * `hb-cekim` de düştü. Yedek 346 MB. Üç giriş (indir · hafif indir · şimdi al) canlıda kapılı.
+     * Saf karar ÇAĞRILARAK, bağ yorumsuz kodda ve KULLANIM bloğunda sınanır.
+     */
+    const yorumsuzK390 = (m: string) => m.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`])\/\/[^\n]*/g, "$1");
+    kontrol("K390 karar: VERCEL=1 → üretilmez", canliYedekUretilebilirMi({ VERCEL: "1" }) === false);
+    kontrol("K390 karar: bilgisayarda (VERCEL yok) → üretilir", canliYedekUretilebilirMi({}) === true);
+    kontrol("K390 karar: VERCEL=0 → üretilir", canliYedekUretilebilirMi({ VERCEL: "0" }) === true);
+    const indirRota = yorumsuzK390(kaynakOku("src/app/api/yedek/route.ts"));
+    const iKapiR = indirRota.indexOf("if (!canliYedekUretilebilirMi({ VERCEL: process.env.VERCEL })) {");
+    const iUretR = indirRota.indexOf("await yedekUret(");
+    kontrol("K390 /api/yedek: kapı var", iKapiR >= 0);
+    kontrol("K390 /api/yedek: yedek üretimi var", iUretR >= 0);
+    kontrol("K390 /api/yedek: kapı üretimden ÖNCE ve 410 döner",
+      iKapiR >= 0 && iUretR > iKapiR && /status: 410,/.test(indirRota.slice(iKapiR, iUretR)));
+    const eylem = yorumsuzK390(kaynakOku("src/app/ayarlar/disa-aktarma/yedek-al-actions.ts"));
+    const iKapiE = eylem.indexOf("if (!canliYedekUretilebilirMi({ VERCEL: process.env.VERCEL })) {");
+    const iYazE = eylem.indexOf("await gunlukYedekYaz(");
+    kontrol("K390 «Şimdi yedek al» eylemi: kapı yazımdan ÖNCE ve geri döner",
+      iKapiE >= 0 && iYazE > iKapiE && /return \{ tamam: false, hata: t\("sunucudaUretilmez"\) \};/.test(eylem.slice(iKapiE, iYazE)));
+    const sayfa = yorumsuzK390(kaynakOku("src/app/ayarlar/disa-aktarma/page.tsx"));
+    const iKosul = sayfa.indexOf("{uretilebilir ? (");
+    const iIndir = sayfa.indexOf('<a href="/api/yedek">');
+    const iHafif = sayfa.indexOf('<a href="/api/yedek?tarifesiz=1">');
+    const iYerine = sayfa.indexOf('{t("sunucudaUretilmez")}');
+    kontrol("K390 sayfa: koşul = karar gövdesi", /const uretilebilir = canliYedekUretilebilirMi\(\{ VERCEL: process\.env\.VERCEL \}\);/.test(sayfa));
+    kontrol("K390 sayfa: iki indir bağlantısı koşulun İÇİNDE, açıklama else dalında",
+      iKosul >= 0 && iIndir > iKosul && iHafif > iIndir && iYerine > iHafif && sayfa.slice(iHafif, iYerine).includes(") : ("));
+    const durum = yorumsuzK390(kaynakOku("src/app/ayarlar/disa-aktarma/otomatik-durum.tsx"));
+    kontrol("K390 «Şimdi yedek al» düğmesi yalnız kapı içinde çiziliyor",
+      /\{canliYedekUretilebilirMi\(\{ VERCEL: process\.env\.VERCEL \}\) \? <YedekAlButonu \/> : null\}/.test(durum)
+        && (durum.match(/<YedekAlButonu/g) ?? []).length === 1);
   }
 
 

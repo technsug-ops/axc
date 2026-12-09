@@ -2439,7 +2439,8 @@
     "kapsamTam": "tam",
     "kapsamNotu": "Günlük yedekler kargo tarifelerini İÇERMEZ — o tablo 44.841 satırla dosyanın çoğunu kaplar ve kurulum verisinden aynen yeniden üretilebilir. İş verisinin tamamı (ürün, alım, satış, iade, stok, gider) her iki yedekte de vardır. \"Tam\" yedekler tarifeleri de taşır.",
     "yedekKacti": "{sayi} günün yedeği ALINMAMIŞ",
-    "yedekKactiNe": "Otomatik yedek o günlerde çalışmamış. \"Şimdi yedek al\" bugünü kurtarır ama geçmiş günler geri gelmez.",
+    "yedekKactiNe": "Otomatik yedek o günlerde çalışmamış; geçmiş günler geri gelmez. Yedek her gece GitHub'da otomatik alınır — o iş kırmızıysa GitHub → Actions → «Gece bulut yedegi» → «Run workflow» ile bugünün yedeği alınır.",
+    "sunucudaUretilmez": "Tam yedek artık bu sunucunun belleğine sığmıyor (300 MB'ı aşıyor), bu yüzden buradan anında yedek alınamaz ve indirilemez. Yedek her gece otomatik alınır; hazır yedekleri aşağıdaki listeden «indir» ile indirebilirsiniz.",
     "yedekReddedildi": "Yedek ucuna {sayi} yetkisiz çağrı geldi",
     "yedekReddedildiNe": "Biri ucu çağırdı ama doğru anahtarı göndermedi. Kaynak \"vercel\" ise zamanlayıcı çağırıyor demektir ve sorun anahtarın gönderilmemesindedir. Günde en fazla bir kayıt tutulur.",
     "yedekCagiranlar": "Yedeği kim aldı (son çağrılar)"

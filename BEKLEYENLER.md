@@ -275,6 +275,33 @@ listede **«pasif»** rozeti; arama ve okutmada çıkmamalı; `/stok`ta satır s
 
 ---
 
+## 🔴 K390 — CANLIDA «YEDEK İNDİR» VE «ŞİMDİ YEDEK AL» SUNUCUYU DÜŞÜRÜYORDU · 09.12.2026 · [YAZILDI — YAYIN BEKLİYOR]
+
+**Kullanıcı 09.12.2026:** `/api/yedek` ekranı «This page couldn't load» + «13 günün yedeği ALINMAMIŞ» görüntüsü; iki öneriye «evet».
+
+**ÖLÇÜLDÜ:** Vercel günlüğü 09.12 **17:50:16 · 17:50:20 · 17:50:53 · 17:51:01 UTC** — `/api/yedek` dört kez «instance was
+killed because it ran out of available memory»; 17:50:53'te aynı kopyadaki **`/api/cron/hb-cekim` de düştü**. Bilgisayardaki
+09.12 yedeği **346 MB** (K382'de Vercel ~220 MB'ta ölüyordu). Bulut (Blob `list`, tek çağrı) son yedek **21.11** — K382 ①
+(GitHub sırları) yapılmamış, gece işi hiç koşmamış. Bilgisayar yedekleri iki klasörde de **09.12'ye kadar** her gün var.
+
+**YAPILAN — VERİ (kullanıcı «evet»):** bugünün yedeği bilgisayardan buluta: `canli-yedek-bulut.ts` → **2026-12-09 · 525 640 satır
+· 332,4 MB · geri okundu, özetler birebir · 201 sn · çıkış 0**; 30 gün kuralı **16 eski** bulut dosyasını sildi.
+
+**YAPILAN — KOD:** `canliYedekUretilebilirMi` (`yedek-bicim.ts`, `VERCEL=1` → hayır). Kapılı: `/api/yedek` **410** + sözlük
+metni · `simdiYedekAl` yazımdan önce geri döner · sayfada iki «indir» düğmesi yerine açıklama · «Şimdi yedek al» düğmesi
+çizilmez. Bilgisayarda üçü çalışmaya devam eder. Hazır yedekler listeden akışla indirilir (bellek harcamaz). Sözlük
+`sunucudaUretilmez` + `yedekKactiNe` güncellendi · el kitabı iki satır. Bekçi `yedek:dogrula` **+10 ölçüt (97 ✓)**; mutasyon
+elle **8/8** (zararsız YEŞİL · karar hep/hiç · rota kapısı · 200 · eylem kapısı · düğme kapı dışı · sayfa sabit true KIRMIZI).
+`tsc` ✓ · `i18n:kontrol` ✓ · lint ✓. i18n: ✓. Şema/izin YOK.
+
+⛔ **AÇIK:** K382 ① GitHub sırları hâlâ kullanıcıda — eklenmezse bulut yine yalnız elle güncellenir.
+
+**Halil test listesi:** ① yayından sonra `/ayarlar/disa-aktarma` → «Yedek dosyasını indir» ve «Şimdi yedek al» YOK, mavi
+açıklama var · ② listede **bezirga-2026-12-09.json · ~332 MB** → «indir» iner · ③ ben: Vercel günlüğünde `/api/yedek`
+«ran out of memory» yayından sonra **0**.
+
+---
+
 ## 🔴 K382 — BULUT YEDEĞİ 06.11'DEN BERİ ALINAMIYORDU: VERCEL'DEN GITHUB ACTIONS'A, ESKİLER SİLİNDİ, BUGÜNÜNKÜ YÜKLENDİ · 21.11.2026 · [YAZILDI — YAYIN + GITHUB SIRLARI BEKLİYOR]
 
 **Kullanıcı 20.11.2026:** K381 raporundaki «bulut yedeği 05.11'den beri bitmiyor … ayrı kalem olarak açayım mı»

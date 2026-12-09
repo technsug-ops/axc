@@ -9,6 +9,7 @@ import { gercekKacisSayisi, yedekBoslugu } from "@/lib/yedek-bosluk";
 import { yedekKapsami } from "@/lib/yedek-yaz";
 
 import { YedekAlButonu } from "./yedek-al-butonu";
+import { canliYedekUretilebilirMi } from "@/lib/yedek-bicim";
 
 /**
  * ============================================================================
@@ -160,7 +161,7 @@ export async function OtomatikYedekDurumu() {
         </div>
         {/* UYARI ÇIKMAZA GÖTÜRMESİN: çan "yedeğin eski" dediğinde çözüm
             burada durur (bkz. yedek-al-actions.ts). */}
-        <YedekAlButonu />
+        {canliYedekUretilebilirMi({ VERCEL: process.env.VERCEL }) ? <YedekAlButonu /> : null}
       </div>
 
       {/* ---------------- KAÇIRILAN GÜNLER ----------------

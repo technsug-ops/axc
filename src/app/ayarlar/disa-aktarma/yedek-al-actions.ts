@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 
 import { gunlukYedekYaz } from "@/lib/yedek-yaz";
 import { yetkiIste } from "@/lib/yetki";
+import { canliYedekUretilebilirMi } from "@/lib/yedek-bicim";
 
 /**
  * ============================================================================
@@ -34,6 +35,11 @@ export type ElleYedekSonucu =
 export async function simdiYedekAl(): Promise<ElleYedekSonucu> {
   await yetkiIste("veri.aktar");
   const t = await getTranslations("DisaAktarma");
+
+  /* K390: canlıda düğme ekranda yok; eski sekmeden gelen çağrı da sunucuyu düşürmesin. */
+  if (!canliYedekUretilebilirMi({ VERCEL: process.env.VERCEL })) {
+    return { tamam: false, hata: t("sunucudaUretilmez") };
+  }
 
   const sonuc = await gunlukYedekYaz();
 

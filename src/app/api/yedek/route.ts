@@ -1,7 +1,9 @@
 import { gunDegeri, gunMetni, isTakvimGunu } from "@/lib/donem";
 import { apiIzni } from "@/lib/yetki";
 import { yedegiMetneCevir, yedekUret } from "@/lib/yedek";
-import { YEDEK_BICIMI } from "@/lib/yedek-bicim";
+import { getTranslations } from "next-intl/server";
+
+import { YEDEK_BICIMI, canliYedekUretilebilirMi } from "@/lib/yedek-bicim";
 
 /**
  * YEDEK İNDİRME — /api/yedek
@@ -22,6 +24,15 @@ export const maxDuration = 60;
 export async function GET(istek: Request) {
   const red = await apiIzni("veri.aktar");
   if (red) return red;
+
+  /* K390: canlıda tam yedek bellekten ölüyor ve aynı kopyadaki başka işi de götürüyordu. */
+  if (!canliYedekUretilebilirMi({ VERCEL: process.env.VERCEL })) {
+    const t = await getTranslations("DisaAktarma");
+    return new Response(t("sunucudaUretilmez"), {
+      status: 410,
+      headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+    });
+  }
 
   const tarifesiz =
     new URL(istek.url).searchParams.get("tarifesiz") === "1";

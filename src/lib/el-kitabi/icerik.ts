@@ -4709,8 +4709,8 @@ ${neZaman("Muhasebeciye dosya vereceğinizde; büyük bir değişiklikten (toplu
 <h3>Otomatik yedek kutusu</h3>
 <ul>
 <li>Son yedekler tarih, boyut ve türüyle (<em>günlük</em> ya da <em>tam</em>) listelenir; her satırda <strong>«indir»</strong> bağlantısı vardır.</li>
-<li><strong>«Şimdi yedek al»</strong> o anki hâlin yedeğini hemen alır ve listeye ekler. Ekran yedeğin satır sayısını ve boyutunu yazar.</li>
-<li>Bir gece yedek alınmadıysa kutuda kırmızı <strong>«N günün yedeği ALINMAMIŞ»</strong> satırı ve eksik günler çıkar. «Şimdi yedek al» bugünü kurtarır; geçmiş günler geri gelmez.</li>
+<li>Yedek her gece otomatik alınır ve listeye eklenir. Tam yedek 300 MB'ı aştığı için canlı sunucuda «Şimdi yedek al» ve «Yedek dosyasını indir» düğmeleri <strong>gösterilmez</strong> — sunucunun belleğine sığmıyor. Hazır yedekleri listedeki «indir» ile alırsınız.</li>
+<li>Bir gece yedek alınmadıysa kutuda kırmızı <strong>«N günün yedeği ALINMAMIŞ»</strong> satırı ve eksik günler çıkar. Geçmiş günler geri gelmez; bugünün yedeği için GitHub → Actions → «Gece bulut yedegi» → «Run workflow».</li>
 <li>Listede hiç yedek görmüyorsanız ya da kutu «Otomatik yedek HENÜZ ÇALIŞMIYOR» diyorsa bir sorun var demektir; geliştiriciye bildirin.</li>
 </ul>
 <div class="ek-not"><div class="etiket">Yedekten geri dönmek</div>
