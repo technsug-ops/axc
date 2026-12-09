@@ -173,6 +173,10 @@ export const SIRALI_MUTASYON_GRUP: readonly string[] = [
      harness'lerin hedefinde. Paralel kosarlarsa birbirinin mutasyonunu
      ezerler ve iki olcum birden sessizce anlamsizlasir. */
   "tanitim-mutasyon:kontrol",
+  /* 09.12.2026 (K389): kopya kapanması `src/lib/prisma.ts` ve `src/lib/havuz-onarimi.ts`
+     dosyalarını mutasyona uğratıyor — `uyari-cron-mutasyon:kontrol` da prisma.ts'i
+     hedefliyor. Paralel koşsalardı birbirinin mutasyonunu ezerlerdi (sessiz yarış). */
+  "kopya-yenileme-mutasyon:kontrol",
   /* 08.11.2026 (K373): deneme maliyeti düzeltmesi tarife aynasını da aynı
      gövdeye bağladı (İlke #10), bu yüzden harness artık
      `src/app/ayarlar/tarife/[id]/eylemler.ts` dosyasını da mutasyona

@@ -244,8 +244,11 @@ console.log("\n5) ARKA PLAN HAVUZU (K332)");
   kontrol("  ...ilk yenileme serbest, 30 sn içinde ikincisi YOK (fırtına yok), sonra serbest",
     onarimYapilsinMi(null, 1000) && !onarimYapilsinMi(1000, 1000 + ONARIM_ARALIGI_MS - 1) && onarimYapilsinMi(1000, 1000 + ONARIM_ARALIGI_MS));
   const pz = yorumsuz("src/lib/prisma.ts");
+  /* K389 (09.12.2026): ÖLÇÜT ESKİDİ, GEVŞEMEDİ — başarılı sorgu artık kopya kapanma serisini de
+     sıfırlıyor (`teshisSerisi = 0`), bu yüzden `return await query(args)` üç satıra açıldı. Sarma,
+     yenileme ve yeniden fırlatma aynen aranıyor; sıfırlamanın kendisini `kopya-yenileme:dogrula` sınar. */
   kontrol("  ...istemci her sorguyu sarıyor: takılırsa yeniler, hatayı YİNE fırlatır",
-    /async \$allOperations\(\{ args, query \}\) \{\s*try \{\s*return await query\(args\);\s*\} catch \(hata\) \{\s*if \(havuzTakildiMi\(hata\)\) await istemciyiYenile\(sarili as unknown as PrismaClient\);\s*throw hata;/.test(pz));
+    /async \$allOperations\(\{ args, query \}\) \{\s*try \{\s*const sonuc = await query\(args\);\s*teshisSerisi = 0;\s*return sonuc;\s*\} catch \(hata\) \{\s*if \(havuzTakildiMi\(hata\)\) await istemciyiYenile\(sarili as unknown as PrismaClient\);\s*throw hata;/.test(pz));
   kontrol("  ...yenileme aralık kapısından geçiyor ve eski istemciyi GECİKMELİ kapatıyor",
     /if \(istemci !== bozuk \|\| !onarimYapilsinMi\(sonOnarim, simdi\)\) return;\s*sonOnarim = simdi;\s*istemci = undefined;/.test(pz) &&
       /setTimeout\(\(\) => void bozuk\.\$disconnect\(\)\.catch\(\(\) => \{\}\), ESKI_ISTEMCI_KAPATMA_MS\);/.test(pz));
