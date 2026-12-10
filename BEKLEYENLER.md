@@ -2005,6 +2005,10 @@ başkalarının zararlı trafiği yüzünden geçici engelliyor, izin listesi im
 sabit Vercel adresi ($100/ay/proje, Pro) TEK BAŞINA çözmez — KAS yine izin listesi yapmaz ve 25 bağlantı tavanı kalır.
 Sıra: sağlayıcı + hesap (kullanıcı) → kopyala + tablo tablo say → önizleme dağıtımıyla prova (canlıya dokunmadan) →
 kısa bakım penceresinde son kopya + adres değişimi → KAS birkaç hafta geri dönüş yolu olarak durur.
+**→ KULLANICI KARARI 10.12: yönetilen MySQL DEĞİL, IONOS VPS aldı** (**VPS L+** — 4 vCore · 8 GB · 240 GB NVMe · **Frankfurt**, kullanıcı teyidi 10.12; giriş anahtarı bu bilgisayarda `~/.ssh/ionos_veritabani`, açık yarısı panele eklenecek, sunucu IP bekleniyor). Sonuç: MySQL'i
+biz kurar ve yönetiriz — güvenlik duvarı · yalnız şifreli bağlantı (TLS) · uzaktan root yok · güncellemeler · KENDİ
+yedeğimiz (gece dökümü + sunucu anlık görüntüsü) bizim işimiz. Vercel adresi sabit olmadığı için 3306 internete açık
+kalır; koruma güçlü parola + TLS zorunlu + başarısız giriş engeli.
 **Erteleme kararı (22.10 akşam):** kullanıcı «sonra olacak» dedi. Bu süre içinde K355 (boşta 1 bağlantı) + K359 (takılan havuz kendini yeniler · kopya başına 3) ile 25'lik kota daha verimli kullanılır ama KALKMAZ — 8 saatlik ölçümde kota iki kez tam doldu (13:55 · 16:59Z). **Yeniden açılış şartı:** ① K303 deneme kurulumuna başlanması (zaten ayrı veritabanı ister) ya da ② K359 sonrası Vercel günlüğünde `pool timeout` / `[prisma] havuz takıldı` yeniden görülmesi ya da ③ ikinci kullanıcı/firma. Öneri ve araştırma (KVKK · AWS İstanbul yalnız Local Zone, RDS yok · seçenekler) aşağıda duruyor; yeniden yapılmaz.
 
 **Kullanıcı 22.10:** _«Bu sistemi SaaS olarak satacağız. 1 kişide patlarsa ilerde ne yapacağız.»_ **Ölçülen gerçek:** bugün TEK firma, TEK kullanıcıyla KAS'ın hesap başına 25 bağlantı tavanına çarpıldı. Vercel gibi sunucusuz (serverless) bir yapıda her sunucu kopyası kendi bağlantısını açar; kullanıcı ve firma sayısı arttıkça kopya sayısı artar. K355 bu tavanı ~4 kat geniş kullanır ama **tavanı kaldırmaz** — 10 firmada yine dolar. Paylaşımlı hosting MySQL'i (KAS) SaaS için uygun değil; bu bir kod değil ALTYAPI kararıdır.
