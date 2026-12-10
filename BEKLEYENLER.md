@@ -524,6 +524,14 @@ geldi; bugün şu anda yine var» + telefonda «Bağlantı yok» ekranı). Verce
   ⑨ Kullanıcı: sonraki kesintide SAAT + ne kadar sürdüğü; beklenen ~1–3 dk · ⑩ Ben: o kesintide «kendini kapatıyor»
   satırının `cikisIp`i ile ondan SONRAKİ teşhislerin `cikisIp`i — FARKLI ise çare çalışıyor; AYNI ise üst kol (yayın kancasıyla
   yeniden yayım) açılır.
+  **→ ① ALL-INKL CEVABI GELDİ (09.12.2026 20:42, destek kaydı `NMM:26D1843`) — SEBEP KAS'IN AĞ ENGELİ:**
+  `3.123.39.234` (07.12) ve `18.159.62.86` (08.12) KAS ağında **geçici olarak engellenmiş** — bu adreslerden
+  «birden çok sunucuya şüpheli/zararlı trafik» gelmiş, paketler ağ tarafında atılmış. Aynı anda çalışan dört adres
+  (`18.199.92.206` · `3.67.198.172` · `3.73.43.110` · `3.66.162.174`) temiz. Ölçümümüzle birebir: cevapsız (SYN düşüyor), ret yok.
+  ⚠ Engellenen adresler Vercel'in ortak AWS çıkışları; «zararlı trafik» bizim uygulamamızdan geldiğine dair bir bilgi YOK —
+  AWS adresini paylaşan başka kiracı da olabilir, KAS bunu ayırmıyor. **İzin listesi İMKÂNSIZ** (paylaşımlı sunucu + Vercel'in
+  sabit adres aralığı yok). Sonuç: K389 doğru çare (engelli adresten kurtulmanın tek yolu kopyayı/adresi değiştirmek);
+  kalıcı çözüm ③ K355 — sabit çıkış adresi ya da KAS dışında veritabanı. ① KAPANDI.
 
 **Halil test listesi (yayından sonra; çoğu benim okuyacağım günlük satırları):**
 ① Ben: yayından 10 dk sonra Vercel günlüğünde `[sicak] bağlantı N/25 kaynak IP` satırı dakikada bir var mı; N sakin anda 9–15 beklenir.
