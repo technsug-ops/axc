@@ -2000,6 +2000,11 @@ Bugünü kapsayan bir HB kaydı VAR (14 Ekim–1 Aralık, 2 Kasım'da yüklendi)
 
 ## 💤 K356 — SaaS İÇİN VERİTABANI KATMANI: 25 BAĞLANTILIK PAYLAŞIMLI HOSTİNG TAŞIMAZ · 22.10.2026 · [ERTELENDİ — kullanıcı 22.10.2026 «sonra olacak»]
 
+▶ **YENİDEN AÇILDI — kullanıcı 10.12.2026 «yapacağız»** (All-Inkl cevabından sonra: KAS, Vercel'in ortak AWS adreslerini
+başkalarının zararlı trafiği yüzünden geçici engelliyor, izin listesi imkânsız — K381-③). Öneri: yönetilen MySQL (Frankfurt);
+sabit Vercel adresi ($100/ay/proje, Pro) TEK BAŞINA çözmez — KAS yine izin listesi yapmaz ve 25 bağlantı tavanı kalır.
+Sıra: sağlayıcı + hesap (kullanıcı) → kopyala + tablo tablo say → önizleme dağıtımıyla prova (canlıya dokunmadan) →
+kısa bakım penceresinde son kopya + adres değişimi → KAS birkaç hafta geri dönüş yolu olarak durur.
 **Erteleme kararı (22.10 akşam):** kullanıcı «sonra olacak» dedi. Bu süre içinde K355 (boşta 1 bağlantı) + K359 (takılan havuz kendini yeniler · kopya başına 3) ile 25'lik kota daha verimli kullanılır ama KALKMAZ — 8 saatlik ölçümde kota iki kez tam doldu (13:55 · 16:59Z). **Yeniden açılış şartı:** ① K303 deneme kurulumuna başlanması (zaten ayrı veritabanı ister) ya da ② K359 sonrası Vercel günlüğünde `pool timeout` / `[prisma] havuz takıldı` yeniden görülmesi ya da ③ ikinci kullanıcı/firma. Öneri ve araştırma (KVKK · AWS İstanbul yalnız Local Zone, RDS yok · seçenekler) aşağıda duruyor; yeniden yapılmaz.
 
 **Kullanıcı 22.10:** _«Bu sistemi SaaS olarak satacağız. 1 kişide patlarsa ilerde ne yapacağız.»_ **Ölçülen gerçek:** bugün TEK firma, TEK kullanıcıyla KAS'ın hesap başına 25 bağlantı tavanına çarpıldı. Vercel gibi sunucusuz (serverless) bir yapıda her sunucu kopyası kendi bağlantısını açar; kullanıcı ve firma sayısı arttıkça kopya sayısı artar. K355 bu tavanı ~4 kat geniş kullanır ama **tavanı kaldırmaz** — 10 firmada yine dolar. Paylaşımlı hosting MySQL'i (KAS) SaaS için uygun değil; bu bir kod değil ALTYAPI kararıdır.
